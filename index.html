@@ -2778,7 +2778,7 @@
           pin: '',
           selectedGame: preselectGame || null,
           status: 'waiting',
-          maxRounds: maxRounds || 3,
+          maxRounds: 3,
           players: [selfPlayer],
           createdAt: Date.now()
         };
@@ -3260,7 +3260,7 @@
         const chosen = pool[Math.floor(Math.random() * pool.length)] || players[0];
         return {
           round: roundNum || 1,
-          maxRounds: 3,
+          maxRounds: maxRounds || 3,
           drawerId: chosen.id,
           drawerName: chosen.name,
           word: '',
