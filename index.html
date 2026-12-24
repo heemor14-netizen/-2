@@ -2725,16 +2725,139 @@
       const STORAGE_USERS_KEY = 'fikra_v2_users';
       const STORAGE_SESSION_KEY = 'fikra_v2_session';
       const LOCAL_FACEID_KEY = 'fikra_local_faceid_emails_v1';
+      const WEBAUTHN_CREDS_KEY = 'fikra_webauthn_creds_v1';
+      function getWebAuthnCreds() {
+        const map = UtilsModule.readStorage(WEBAUTHN_CREDS_KEY, {});
+        return (map && typeof map === 'object' && !Array.isArray(map)) ? map : {};
+      }
+      function saveWebAuthnCred(email, data) {
+        const em = String(email || '').toLowerCase();
+        if (!em) return;
+        const map = getWebAuthnCreds();
+        if (data) map[em] = data;
+        else delete map[em];
+        UtilsModule.writeStorage(WEBAUTHN_CREDS_KEY, map);
+        setLocalFaceEnrolled(em, !!data);
+      }
+      function getWebAuthnCred(email) {
+        const em = String(email || '').toLowerCase();
+        return em ? (getWebAuthnCreds()[em] || null) : null;
+      }
+      function isWebAuthnSupported() {
+        return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.create === 'function' && typeof navigator.credentials.get === 'function');
+      }
+      function bufToB64Url(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+      function b64UrlToBuf(str) {
+        const b64 = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+        const pad = b64 + '='.repeat((4 - b64.length % 4) % 4);
+        const bin = atob(pad);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+      function randBytes(len) {
+        const out = new Uint8Array(len);
+        crypto.getRandomValues(out);
+        return out;
+      }
+      function webAuthnErrorMessage(err) {
+        const name = (err && err.name) || '';
+        if (name === 'NotAllowedError') return 'تم إلغاء التحقق عبر Face ID أو انتهت المهلة.';
+        if (name === 'InvalidStateError') return 'هذا الحساب مسجّل مسبقاً بـ Face ID على هذا الجهاز.';
+        if (name === 'SecurityError') return 'Face ID الحقيقي يحتاج رابط HTTPS مثل GitHub Pages.';
+        if (name === 'NotSupportedError') return 'جهازك أو متصفحك لا يدعم Passkeys / Face ID.';
+        return 'تعذّر إتمام التحقق عبر Face ID. تأكد من فتح الموقع عبر رابط HTTPS (GitHub Pages) في Safari.';
+      }
+      async function registerRealPasskey(user) {
+        if (!user || !user.email) return { ok: false, error: 'بيانات الحساب غير مكتملة.' };
+        if (!isWebAuthnSupported()) return { ok: false, error: 'Face ID الحقيقي (WebAuthn) يعمل عبر HTTPS مثل GitHub Pages في Safari أو Chrome.' };
+        const em = String(user.email).toLowerCase();
+        const rpId = location.hostname;
+        try {
+          const cred = await navigator.credentials.create({
+            publicKey: {
+              challenge: randBytes(32),
+              rp: { name: 'فكرة', id: rpId },
+              user: {
+                id: new TextEncoder().encode(em),
+                name: em,
+                displayName: user.name || em
+              },
+              pubKeyCredParams: [
+                { type: 'public-key', alg: -7 },
+                { type: 'public-key', alg: -257 }
+              ],
+              authenticatorSelection: {
+                authenticatorAttachment: 'platform',
+                userVerification: 'required',
+                residentKey: 'preferred',
+                requireResidentKey: false
+              },
+              timeout: 60000,
+              attestation: 'none'
+            }
+          });
+          if (!cred || !cred.rawId) return { ok: false, error: 'لم يتم إنشاء مفتاح Passkey.' };
+          saveWebAuthnCred(em, {
+            credId: bufToB64Url(cred.rawId),
+            rpId,
+            userName: user.name || em,
+            createdAt: Date.now()
+          });
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: webAuthnErrorMessage(err) };
+        }
+      }
+      async function authenticateRealPasskey(user) {
+        if (!user || !user.email) return { ok: false, error: 'لا يوجد حساب محدد.' };
+        if (!isWebAuthnSupported()) return { ok: false, error: 'Face ID الحقيقي (WebAuthn) يعمل عبر HTTPS مثل GitHub Pages في Safari أو Chrome.' };
+        const saved = getWebAuthnCred(user.email);
+        if (!saved || !saved.credId) {
+          return { ok: false, error: 'هذا الحساب غير مربوط بـ Passkey حقيقي بعد. سجّل دخولك بكلمة المرور ثم فعّل Face ID من حسابي.' };
+        }
+        try {
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: randBytes(32),
+              rpId: saved.rpId || location.hostname,
+              allowCredentials: [{
+                type: 'public-key',
+                id: b64UrlToBuf(saved.credId),
+                transports: ['internal']
+              }],
+              userVerification: 'required',
+              timeout: 60000
+            }
+          });
+          if (!assertion || !assertion.rawId || bufToB64Url(assertion.rawId) !== saved.credId) {
+            return { ok: false, error: 'فشل التحقق من هوية المفتاح (Passkey).' };
+          }
+          if (!assertion.response || !assertion.response.authenticatorData || !assertion.response.signature) {
+            return { ok: false, error: 'استجابة التحقق غير مكتملة.' };
+          }
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: webAuthnErrorMessage(err) };
+        }
+      }
       function getLocalFaceEmails() {
-        const arr = UtilsModule.readStorage(LOCAL_FACEID_KEY, []);
-        return Array.isArray(arr) ? arr.map(x => String(x).toLowerCase()) : [];
+        const creds = getWebAuthnCreds();
+        return Object.keys(creds).filter(em => creds[em] && creds[em].credId).map(x => String(x).toLowerCase());
       }
       function isLocalFaceEnrolled(email) {
-        return !!email && getLocalFaceEmails().includes(String(email).toLowerCase());
+        const saved = getWebAuthnCred(email);
+        return !!(saved && saved.credId);
       }
       function setLocalFaceEnrolled(email, enabled) {
         const em = String(email || '').toLowerCase();
-        let list = getLocalFaceEmails().filter(x => x !== em);
+        const raw = UtilsModule.readStorage(LOCAL_FACEID_KEY, []);
+        let list = (Array.isArray(raw) ? raw.map(x => String(x).toLowerCase()) : []).filter(x => x !== em);
         if (enabled && em) list.push(em);
         UtilsModule.writeStorage(LOCAL_FACEID_KEY, list);
       }
@@ -2812,22 +2935,21 @@
         faceTimers.push(setTimeout(() => { ov.classList.remove('active'); isScanning = false; if (onSuccess) onSuccess(); }, 4050));
       }
 
-      function toggleFaceIdForCurrent(onDone) {
+      async function toggleFaceIdForCurrent(onDone) {
         if (!currentUser) return;
         if (isLocalFaceEnrolled(currentUser.email)) {
-          setLocalFaceEnrolled(currentUser.email, false);
-          UtilsModule.showToast('تم تعطيل Face ID على هذا الجهاز');
+          saveWebAuthnCred(currentUser.email, null);
+          UtilsModule.showToast('تم تعطيل Face ID (Passkey) على هذا الجهاز');
           if (onDone) onDone(currentUser);
-        } else {
-          startFaceIdFlow({
-            statusLabel: 'تسجيل بصمة الوجه', subText: currentUser.name, doneLabel: 'تم التفعيل على جهازك ✓',
-            onSuccess: () => {
-              setLocalFaceEnrolled(currentUser.email, true);
-              UtilsModule.showToast('تم تفعيل Face ID على هذا الجهاز فقط ✓');
-              if (onDone) onDone(currentUser);
-            }
-          });
+          return;
         }
+        const res = await registerRealPasskey(currentUser);
+        if (res.ok) {
+          UtilsModule.showToast('تم ربط Face ID الحقيقي (Passkey) بحسابك على هذا الجهاز ✓', 3800);
+        } else {
+          UtilsModule.showToast(res.error || 'تعذّر تفعيل Face ID', 4200);
+        }
+        if (onDone) onDone(currentUser);
       }
       function updateProfileInfo(patch) {
         if (!currentUser) return null;
@@ -2902,14 +3024,23 @@
         document.getElementById('acceptTermsBtn').addEventListener('click', () => { document.getElementById('termsCheck').checked = true; document.getElementById('termsModal').classList.remove('open'); });
         document.getElementById('faceIdCancelBtn').addEventListener('click', () => { clearFaceTimers(); isScanning = false; document.getElementById('faceIdOverlay').classList.remove('active'); });
 
-        document.getElementById('faceIdBtn').addEventListener('click', () => {
+        document.getElementById('faceIdBtn').addEventListener('click', async () => {
+          hideAlert('loginAlert');
           const users = getUsers(), em = document.getElementById('loginEmail').value.trim().toLowerCase();
           const localEmails = getLocalFaceEmails();
           const target = em
             ? (localEmails.includes(em) ? users.find(u => u.email === em) : null)
             : users.slice().reverse().find(u => localEmails.includes(String(u.email || '').toLowerCase()));
-          if (!target) { showAlert('loginAlert', 'Face ID غير مفعّل لأي حساب على هذا الجهاز.', 'warn'); return; }
-          startFaceIdFlow({ statusLabel: 'جارٍ المسح', subText: target.name, doneLabel: 'تم الفتح', onSuccess: () => enterApp(target, 'Face ID', true) });
+          if (!target) {
+            showAlert('loginAlert', 'Face ID الحقيقي غير مفعّل بعد على هذا الجهاز. سجّل دخولك بكلمة المرور ثم فعّل Face ID من صفحة حسابي.', 'warn');
+            return;
+          }
+          const res = await authenticateRealPasskey(target);
+          if (!res.ok) {
+            showAlert('loginAlert', res.error || 'فشل التحقق عبر Face ID.', 'warn');
+            return;
+          }
+          enterApp(target, 'Face ID (Passkey)', true);
         });
 
         document.getElementById('signupForm').addEventListener('submit', async e => {
@@ -2939,8 +3070,19 @@
           const user = { name: pendingSignup.name, email: pendingSignup.email, salt: pendingSignup.salt, passwordHash: pendingSignup.passwordHash, friendCode: pendingSignup.friendCode, score: 0, faceIdEnabled: false };
           const all = getUsers(); all.push(user); saveUsers(all); pendingSignup = null;
           document.getElementById('verifyModal').classList.remove('open');
-          if (wantFace) startFaceIdFlow({ statusLabel: 'تفعيل Face ID على جهازك', subText: user.name, doneLabel: 'تم التفعيل ✓', onSuccess: () => { setLocalFaceEnrolled(user.email, true); enterApp(user, 'Face ID', true); } });
-          else enterApp(user, 'البريد الإلكتروني', true);
+          if (wantFace) {
+            registerRealPasskey(user).then(res => {
+              if (res.ok) {
+                UtilsModule.showToast('تم تفعيل Face ID الحقيقي (Passkey) على جهازك ✓', 3600);
+                enterApp(user, 'Face ID (Passkey)', true);
+              } else {
+                UtilsModule.showToast(res.error || 'يمكنك تفعيل Face ID لاحقاً من صفحة حسابي.', 4200);
+                enterApp(user, 'البريد الإلكتروني', true);
+              }
+            });
+          } else {
+            enterApp(user, 'البريد الإلكتروني', true);
+          }
         });
         document.getElementById('cancelVerifyBtn').addEventListener('click', () => { document.getElementById('verifyModal').classList.remove('open'); pendingSignup = null; });
 
