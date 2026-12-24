@@ -1,0 +1,3423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>فكرة — منصة الألعاب الجماعية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* -------------------------------------------------------------------------- */
+    /* القسم 1: المتغيرات والتصميم العام (base-styles.css)                        */
+    /* -------------------------------------------------------------------------- */
+    :root {
+      --navy-deep: #0b1140;
+      --navy-mid: #10174d;
+      --royal-blue: #3f63f6;
+      --royal-blue-hover: #3254e6;
+      --royal-blue-soft: rgba(63, 99, 246, 0.14);
+      --lavender: #a988f7;
+      --surface-bg: #f4f6fc;
+      --card-bg: #ffffff;
+      --text-dark: #101638;
+      --text-muted: #6e7799;
+      --text-hero-sub: #c6cde9;
+      --border-light: #e4e8f4;
+      --border-focus: #3f63f6;
+      --face-green: #4ade80;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --shadow-card: 0 10px 28px rgba(16, 22, 56, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      background: #0d1343; /* يمتد بدون أي فراغ أسود أعلى الشاشة */
+      color: var(--text-dark);
+      overflow-x: hidden;
+    }
+
+    .hidden-view { display: none !important; }
+
+    .btn-primary {
+      width: 100%; height: 48px; border: none; border-radius: 14px;
+      background: var(--royal-blue); color: #ffffff; font-family: inherit;
+      font-size: 14.5px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 8px 20px rgba(63, 99, 246, 0.25);
+      transition: background 0.18s ease, transform 0.12s ease; padding: 0 16px;
+    }
+    .btn-primary:hover { background: var(--royal-blue-hover); }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; box-shadow: none; }
+
+    .btn-secondary {
+      height: 44px; border: 1.5px solid #dde2f0; border-radius: 13px;
+      background: #ffffff; color: #192045; font-family: inherit;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 0 14px; transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-secondary:hover { background: #f6f8ff; border-color: #c6d0ee; }
+
+    .btn-success {
+      height: 36px; border: none; border-radius: 10px;
+      background: #16a34a; color: #fff; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 0 14px;
+    }
+    .btn-success:hover { background: #15803d; }
+
+    .btn-danger-soft {
+      height: 38px; border: 1px solid #fecaca; border-radius: 11px;
+      background: #fef2f2; color: #dc2626; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 0 13px;
+    }
+    .btn-danger-soft:hover { background: #fee2e2; }
+
+    .link-btn {
+      background: none; border: none; cursor: pointer; font-family: inherit;
+      font-size: 12.5px; font-weight: 600; color: var(--royal-blue); padding: 2px 0;
+    }
+    .link-btn:hover { opacity: 0.8; text-decoration: underline; }
+
+    .pill-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #eef2ff; color: var(--royal-blue);
+      padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 11px;
+    }
+    .pill-tag.green { background: #ecfdf5; color: #059669; }
+    .pill-tag.purple { background: #f3e8ff; color: #7c3aed; }
+    .pill-tag.amber { background: #fffbeb; color: #b45309; }
+
+    .toast {
+      position: fixed; top: max(16px, env(safe-area-inset-top)); left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #10173d; color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 10px 18px; border-radius: 14px; font-size: 13px; font-weight: 500;
+      max-width: min(92vw, 420px); text-align: center; line-height: 1.45;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+      opacity: 0; pointer-events: none; z-index: 999;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center; padding: 28px 16px; color: var(--text-muted);
+      background: #f8faff; border: 1.5px dashed #dce3f5; border-radius: 18px;
+      font-size: 13px; line-height: 1.65;
+    }
+    .empty-state-icon { font-size: 32px; margin-bottom: 6px; display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    /* -------------------- نهاية القسم 1: base-styles.css ----------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 2: شاشة المصادقة و Face ID (auth-styles.css)                         */
+    /* -------------------------------------------------------------------------- */
+    .auth-wrapper {
+      min-height: 100dvh; width: 100%; display: flex;
+      align-items: stretch; justify-content: center;
+      background: #0d1343;
+    }
+    .phone-frame {
+      position: relative; width: 100%; min-height: 100dvh;
+      background: #ffffff; overflow: hidden; display: flex; flex-direction: column;
+    }
+    @media (min-width: 520px) {
+      .auth-wrapper {
+        align-items: center; padding: 20px;
+        background:
+          radial-gradient(circle at 18% 18%, rgba(63, 99, 246, 0.26), transparent 44%),
+          radial-gradient(circle at 82% 82%, rgba(169, 136, 247, 0.2), transparent 44%),
+          #070b24;
+      }
+      .phone-frame {
+        max-width: 405px; min-height: 0; height: min(840px, calc(100dvh - 40px));
+        border-radius: 40px; border: 8px solid #161824;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    .hero-header {
+      position: relative; width: 100%; flex-shrink: 0;
+      background: linear-gradient(180deg, #0d1343 0%, #10164a 100%);
+      overflow: hidden;
+      padding-top: max(22px, env(safe-area-inset-top));
+      padding-bottom: 44px;
+    }
+    .hero-waves-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+    .hero-bottom-curve { position: absolute; bottom: -1px; left: 0; width: 100%; height: 34px; z-index: 12; pointer-events: none; }
+    .hero-brand { position: relative; z-index: 20; display: flex; align-items: center; gap: 9px; padding: 12px 24px 0; color: #ffffff; }
+    .brand-name { font-size: 22px; font-weight: 700; }
+    .hero-text { position: relative; z-index: 20; padding: 28px 24px 0; color: #ffffff; }
+    .hero-title { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+    .hero-subtitle { font-size: 13.5px; color: var(--text-hero-sub); }
+
+    .form-sheet {
+      position: relative; flex: 1; background: #ffffff; padding: 8px 22px 28px;
+      display: flex; flex-direction: column; overflow-y: auto; scrollbar-width: none;
+    }
+    .form-sheet::-webkit-scrollbar { display: none; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f2f4fa; border-radius: 13px; padding: 4px; margin-bottom: 14px; }
+    .auth-tab {
+      border: none; background: transparent; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      color: #6d7594; padding: 9px 10px; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .auth-tab.active { background: #ffffff; color: var(--text-dark); box-shadow: 0 3px 10px rgba(16, 22, 56, 0.08); }
+    .field-group { margin-bottom: 11px; }
+    .input-box {
+      position: relative; display: flex; align-items: center; background: #ffffff;
+      border: 1.5px solid var(--border-light); border-radius: 14px; height: 48px; padding: 0 13px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .input-box:focus-within { border-color: var(--border-focus); box-shadow: 0 0 0 3.5px var(--royal-blue-soft); }
+    .input-box.error { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12); }
+    .input-icon { width: 18px; height: 18px; color: #8b92ad; flex-shrink: 0; margin-left: 10px; }
+    .input-box input {
+      width: 100%; height: 100%; border: none; outline: none; background: transparent;
+      font-family: inherit; font-size: 14px; color: var(--text-dark); text-align: right;
+    }
+    .toggle-pw { background: none; border: none; cursor: pointer; color: #8b92ad; display: flex; padding: 4px; margin-right: 4px; }
+    .field-error-text { display: none; font-size: 11.5px; color: var(--danger); margin-top: 4px; padding-right: 4px; }
+    .field-group.has-error .field-error-text { display: block; }
+    .strength-wrap { display: none; margin-top: 6px; padding: 0 2px; }
+    .strength-wrap.active { display: block; }
+    .strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 3px; }
+    .strength-bar { height: 4px; border-radius: 999px; background: #e8ecf5; }
+    .strength-meta { display: flex; justify-content: space-between; font-size: 11px; color: #7c84a2; }
+    .form-alert {
+      display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c;
+      font-size: 12px; line-height: 1.5; padding: 9px 12px; border-radius: 12px; margin-bottom: 11px;
+    }
+    .form-alert.show { display: block; }
+    .form-alert.info { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .form-alert.warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; margin: 2px 0 12px; gap: 8px; }
+    .check-label { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #5b6384; cursor: pointer; }
+    .check-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--royal-blue); }
+    .btn-faceid {
+      width: 100%; height: 46px; border: 1.5px solid #dde2f0; border-radius: 14px;
+      background: #ffffff; color: #192045; font-family: inherit; font-size: 13.5px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 10px;
+    }
+    .btn-faceid.enrolled { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+    .divider { display: flex; align-items: center; gap: 12px; margin: 12px 0 10px; color: #9ba2ba; font-size: 12px; }
+    .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: #e9ecf5; }
+    .social-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 8px; }
+    .social-btn { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 1.5px solid #e6eaf4; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .form-footer { margin-top: auto; text-align: center; font-size: 12.5px; color: #7c84a2; padding-top: 8px; }
+
+    /* Face ID Overlay */
+    .faceid-overlay {
+      position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
+      background: rgba(5, 10, 26, 0.58); backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .faceid-overlay.active { opacity: 1; pointer-events: auto; }
+    .faceid-card {
+      width: 248px; min-height: 278px;
+      background: radial-gradient(circle at 50% 42%, #0c1f1a 0%, #07111a 72%);
+      border: 1px solid rgba(74, 222, 128, 0.2); border-radius: 30px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 28px 20px 22px; box-shadow: 0 26px 60px rgba(0, 0, 0, 0.65);
+    }
+    .faceid-stage { position: relative; width: 152px; height: 152px; display: flex; align-items: center; justify-content: center; }
+    .stage-layer { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+    .stage-layer.visible { opacity: 1; }
+    .scan-laser {
+      position: absolute; left: 16px; right: 16px; height: 2px;
+      background: linear-gradient(90deg, transparent, #5eff96, #d9ffe5, #5eff96, transparent);
+      box-shadow: 0 0 10px 2px rgba(74, 222, 128, 0.8); top: 22px; opacity: 0;
+    }
+    .stage-layer.visible .scan-laser { opacity: 1; animation: laserSweep 1.35s ease-in-out infinite; }
+    @keyframes laserSweep { 0% { top: 20px; opacity: 0.3; } 50% { top: 130px; opacity: 1; } 100% { top: 20px; opacity: 0.3; } }
+    .processing-ring {
+      width: 112px; height: 112px; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(74, 222, 128, 0.55) 260deg, #5eff96 340deg, transparent 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5.5px), #000 calc(100% - 4.5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 5.5px), #000 calc(100% - 4.5px));
+      animation: spin 1s linear infinite;
+    }
+    .faceid-status-text { color: #f1f5f9; font-size: 16px; font-weight: 600; margin-top: 10px; }
+    .faceid-sub-text { color: rgba(148, 163, 184, 0.9); font-size: 12px; }
+    .faceid-cancel-btn { margin-top: 10px; background: none; border: none; font-family: inherit; font-size: 13.5px; color: rgba(203, 213, 225, 0.78); cursor: pointer; }
+    .faceid-cancel-btn.hidden { opacity: 0; pointer-events: none; }
+
+    /* General Modal Sheets */
+    .mini-modal-backdrop {
+      position: fixed; inset: 0; z-index: 250; background: rgba(7, 11, 36, 0.56); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .mini-modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .mini-modal-sheet {
+      width: 100%; max-width: 400px; max-height: 82dvh; overflow-y: auto;
+      background: #ffffff; border-radius: 24px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+    }
+    .sheet-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .sheet-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5; }
+    .otp-demo-box {
+      background: #f0f4ff; border: 1px dashed #93b4ff; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
+      font-size: 12.5px; color: #1e3a8a; display: flex; align-items: center; justify-content: space-between;
+    }
+    .otp-code-badge { font-family: ui-monospace, monospace; font-size: 16px; font-weight: 700; letter-spacing: 2px; background: #fff; color: var(--royal-blue); padding: 4px 10px; border-radius: 8px; border: 1px solid #c7d7fe; direction: ltr; }
+    /* -------------------- نهاية القسم 2: auth-styles.css ----------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 3: واجهة التطبيق الرئيسية والشاشة الكاملة (app-layout.css)           */
+    /* -------------------------------------------------------------------------- */
+    .app-shell {
+      min-height: 100dvh;
+      width: 100%;
+      background: var(--surface-bg);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(108px + env(safe-area-inset-bottom));
+    }
+
+    .app-topbar {
+      position: relative;
+      width: 100%;
+      margin: 0;
+      background: linear-gradient(180deg, #1b2ca8 0%, #0f1547 100%);
+      color: #ffffff;
+      overflow: hidden;
+      padding-top: max(14px, env(safe-area-inset-top)); /* بدون أي فراغ أسود! */
+      padding-bottom: 24px;
+    }
+    .app-topbar-waves { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.92; pointer-events: none; }
+    .app-topbar-curve { position: absolute; bottom: -1px; left: 0; width: 100%; height: 20px; z-index: 4; pointer-events: none; }
+    .topbar-inner {
+      position: relative; z-index: 10; max-width: 780px; margin: 0 auto; padding: 8px 18px 4px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-brand { display: flex; align-items: center; gap: 9px; }
+    .topbar-title-text { font-size: 20px; font-weight: 700; }
+    .topbar-page-sub { font-size: 12px; color: var(--text-hero-sub); }
+    .topbar-user-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 12px; border-radius: 999px; font-size: 12.5px; color: #fff;
+    }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--face-green); box-shadow: 0 0 8px var(--face-green); }
+
+    .app-container { max-width: 780px; width: 100%; margin: 0 auto; padding: 14px 16px 20px; flex: 1; }
+    .card { background: var(--card-bg); border: 1px solid var(--border-light); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-card); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 10px; }
+    .section-title { font-size: 17px; font-weight: 700; color: var(--text-dark); }
+    .section-sub { font-size: 12.5px; color: var(--text-muted); }
+
+    /* إشعار دعوة غرفة عائم أعلى المحتوى */
+    .invite-alert-card {
+      background: linear-gradient(135deg, #10174d, #2d4bf0);
+      color: #ffffff; border-radius: 18px; padding: 14px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      box-shadow: 0 12px 26px rgba(63, 99, 246, 0.28);
+    }
+
+    /* شبكة الألعاب المربعة 2×2 */
+    .games-square-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .game-square-card {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 24px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; overflow: hidden;
+      border: 1.5px solid rgba(255, 255, 255, 0.2); color: #ffffff;
+      box-shadow: 0 12px 26px rgba(16, 22, 56, 0.14);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .game-square-card:active { transform: scale(0.97); }
+    .game-square-card.draw-theme { background: linear-gradient(145deg, #2d51f7 0%, #6d5dfc 58%, #9f82ff 100%); }
+    .game-square-card.trivia-theme { background: linear-gradient(145deg, #10174d 0%, #2c3eb8 58%, #5b7bff 100%); }
+    .game-square-card.words-theme { background: linear-gradient(145deg, #4b5563 0%, #374151 100%); }
+    .game-square-card.memory-theme { background: linear-gradient(145deg, #312e81 0%, #4338ca 100%); }
+    .game-square-card::after { content: ''; position: absolute; left: -24px; bottom: -24px; width: 108px; height: 108px; border-radius: 50%; background: rgba(255, 255, 255, 0.11); pointer-events: none; }
+    .sq-top { display: flex; align-items: flex-start; justify-content: space-between; position: relative; z-index: 2; }
+    .sq-icon { width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center; font-size: 24px; }
+    .sq-badge { font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .sq-badge.live { background: rgba(74, 222, 128, 0.28); color: #dcfce7; border: 1px solid rgba(74, 222, 128, 0.5); }
+    .sq-bottom { position: relative; z-index: 2; }
+    .sq-title { font-size: clamp(15px, 3.8vw, 18px); font-weight: 700; margin-bottom: 3px; }
+    .sq-sub { font-size: 11.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.4; }
+    /* -------------------- نهاية القسم 3: app-layout.css ------------------------ */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 4: الشريط السفلي الزجاجي المتوهّج (bottom-nav.css)                    */
+    /* -------------------------------------------------------------------------- */
+    .floating-nav-wrap {
+      position: fixed;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 500px;
+      z-index: 120;
+      pointer-events: none;
+    }
+    .liquid-nav {
+      position: relative; height: 70px; border-radius: 999px;
+      background: rgba(14, 19, 54, 0.88); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(169, 136, 247, 0.24);
+      box-shadow: 0 18px 40px rgba(7, 11, 36, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; padding: 0 6px;
+      pointer-events: auto;
+      overflow: hidden; /* يقصّ الموجة بنظافة داخل الحواف الدائرية */
+    }
+    .nav-wave-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .nav-wave-path {
+      fill: url(#navBumpFill); stroke: url(#navBumpStroke); stroke-width: 2.2; stroke-linecap: round;
+      filter: drop-shadow(0 0 8px rgba(105, 145, 255, 0.78));
+      transition: d 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .liquid-nav-item {
+      position: relative; z-index: 3; height: 100%; border: none; background: transparent;
+      color: rgba(214, 222, 255, 0.72); font-family: inherit; font-size: 11px; font-weight: 600;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    .liquid-nav-item svg { width: 22px; height: 22px; transition: transform 0.22s ease; }
+    .liquid-nav-item.active { color: #ffffff; }
+    .liquid-nav-item.active svg { transform: translateY(-2px); filter: drop-shadow(0 0 8px rgba(122, 162, 255, 0.9)); }
+    .nav-active-dot {
+      position: absolute; bottom: 23px; width: 5px; height: 5px; border-radius: 50%;
+      background: #8ab4ff; box-shadow: 0 0 10px 2px rgba(116, 162, 255, 0.95); opacity: 0; transition: opacity 0.2s ease;
+    }
+    .liquid-nav-item.active .nav-active-dot { opacity: 1; }
+    .nav-unread-badge {
+      position: absolute; top: 12px; left: calc(50% - 14px); width: 9px; height: 9px;
+      border-radius: 50%; background: #ff5c6c; border: 1.5px solid #10174d;
+    }
+    /* -------------------- نهاية القسم 4: bottom-nav.css ------------------------ */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 5: الأصدقاء، طلبات الصداقة، والدردشة الخاصة 1-on-1 (social.css)      */
+    /* -------------------------------------------------------------------------- */
+    .add-friend-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .add-friend-bar .input-box { flex: 1; height: 46px; }
+    .sub-block-title { font-size: 13.5px; font-weight: 700; color: var(--navy-deep); margin: 14px 0 8px; display: flex; align-items: center; gap: 6px; }
+
+    .friend-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 15px; background: #f8faff; border: 1px solid #e9eef8; margin-bottom: 8px;
+    }
+    .friend-row.clickable { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease; }
+    .friend-row.clickable:hover { background: #eef2ff; border-color: #c7d5ff; }
+    .friend-info { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
+    .player-avatar {
+      width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 700; font-size: 15px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .friend-name { font-size: 14px; font-weight: 700; color: var(--text-dark); }
+    .friend-meta { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .friend-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-chip-btn {
+      border: 1px solid #dce3f6; background: #fff; color: var(--royal-blue);
+      font-family: inherit; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 10px; cursor: pointer;
+    }
+    .mini-chip-btn.primary { background: var(--royal-blue); color: #fff; border-color: var(--royal-blue); }
+    .mini-chip-btn.danger { color: #dc2626; border-color: #fecaca; }
+
+    .unread-pill {
+      min-width: 20px; height: 20px; border-radius: 999px; background: #ff5c6c; color: #fff;
+      font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px;
+    }
+
+    .chat-card {
+      background: #ffffff; border: 1px solid var(--border-light); border-radius: 20px;
+      display: flex; flex-direction: column; height: 450px; box-shadow: var(--shadow-card); overflow: hidden;
+    }
+    .chat-header {
+      padding: 12px 14px; border-bottom: 1px solid #eef1f8;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .chat-messages {
+      flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: #fafbfe;
+    }
+    .chat-msg {
+      padding: 9px 13px; border-radius: 14px; font-size: 13px; line-height: 1.5;
+      background: #ffffff; border: 1px solid #edf0f7; max-width: 82%; align-self: flex-start; word-break: break-word;
+    }
+    .chat-msg.self { background: var(--royal-blue); color: #fff; border-color: var(--royal-blue); align-self: flex-end; }
+    .chat-msg-time { font-size: 10px; opacity: 0.65; display: block; margin-top: 3px; text-align: left; }
+    .chat-emoji-bar { display: flex; gap: 6px; padding: 6px 12px; border-top: 1px solid #f0f2f9; background: #fff; overflow-x: auto; }
+    .emoji-btn { border: 1px solid #e8ecf5; background: #f8faff; border-radius: 9px; padding: 3px 9px; font-size: 15px; cursor: pointer; }
+    .chat-form { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid #eef1f8; background: #fff; }
+    .chat-input { flex: 1; height: 42px; border: 1.5px solid var(--border-light); border-radius: 12px; padding: 0 12px; font-family: inherit; font-size: 13px; outline: none; }
+    .chat-input:focus { border-color: var(--royal-blue); }
+    .chat-send-btn { height: 42px; padding: 0 16px; border: none; border-radius: 12px; background: var(--royal-blue); color: #fff; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    /* -------------------- نهاية القسم 5: social.css ---------------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 6: الغرف، تحدي الرسم، وتحدي الأسئلة (rooms-games.css)                */
+    /* -------------------------------------------------------------------------- */
+    .room-code-box { display: inline-flex; align-items: center; gap: 9px; background: #f2f5ff; border: 1px solid #d5e0ff; padding: 6px 12px; border-radius: 11px; }
+    .room-code-val { font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; color: var(--royal-blue); letter-spacing: 1px; direction: ltr; }
+    .players-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+    .player-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #f7f8fd; border: 1px solid #eceff8; }
+    .player-score { font-size: 12px; font-weight: 700; color: var(--royal-blue); background: #fff; border: 1px solid #dce3f8; padding: 3px 9px; border-radius: 999px; }
+
+    .draw-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: #f5f7fd; border: 1px solid #e4e9f7; border-radius: 14px; padding: 10px 13px; margin-bottom: 11px; }
+    .word-dashes { letter-spacing: 4px; color: var(--royal-blue); font-size: 17px; font-weight: 700; }
+    .timer-pill { background: #0f1547; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; direction: ltr; }
+    .timer-pill.urgent { background: #dc2626; }
+    .word-picker-panel { background: linear-gradient(135deg, #0d1343, #24399e); color: #fff; border-radius: 17px; padding: 16px; margin-bottom: 11px; text-align: center; }
+    .word-choices { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .word-choice-btn { background: #fff; color: var(--navy-deep); border: none; border-radius: 12px; padding: 9px 18px; font-family: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .canvas-stage { width: 100%; background: #fff; border: 2px solid #dfe5f4; border-radius: 17px; overflow: hidden; touch-action: none; }
+    #drawCanvas { display: block; width: 100%; height: 320px; cursor: crosshair; background: #fff; }
+    .draw-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 9px 11px; background: #f5f7fd; border: 1px solid #e4e9f7; border-radius: 14px; }
+    .color-palette { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .color-swatch { width: 25px; height: 25px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(16, 22, 56, 0.22); cursor: pointer; }
+    .color-swatch.active { transform: scale(1.16); box-shadow: 0 0 0 2.5px var(--royal-blue); }
+    .tool-chip { height: 32px; padding: 0 10px; border-radius: 9px; border: 1.5px solid #d9e0f2; background: #fff; color: #1f294d; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tool-chip.active { background: var(--royal-blue); color: #fff; border-color: var(--royal-blue); }
+    .round-result-banner { background: linear-gradient(135deg, #065f46, #10b981); color: #fff; border-radius: 16px; padding: 16px; text-align: center; margin-top: 11px; }
+
+    .trivia-question { font-size: 17.5px; font-weight: 700; color: var(--navy-deep); margin-bottom: 14px; line-height: 1.5; }
+    .trivia-options { display: grid; grid-template-columns: 1fr; gap: 9px; }
+    @media (min-width: 520px) { .trivia-options { grid-template-columns: 1fr 1fr; } }
+    .trivia-opt-btn { padding: 13px 15px; border-radius: 13px; border: 1.5px solid #dce3f5; background: #fff; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text-dark); cursor: pointer; text-align: right; }
+    .trivia-opt-btn.correct { background: #ecfdf5; border-color: #10b981; color: #047857; }
+    .trivia-opt-btn.wrong { background: #fef2f2; border-color: #ef4444; color: #b91c1c; }
+
+    .profile-header-box { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .profile-big-avatar { width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #3f63f6, #a988f7); color: #fff; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .profile-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-tile { background: #f6f8ff; border: 1px solid #e5eaf7; border-radius: 15px; padding: 12px 8px; text-align: center; }
+    .stat-val { font-size: 20px; font-weight: 700; color: var(--royal-blue); }
+    .stat-lbl { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .game-square-card.selected { box-shadow: 0 0 0 3px #16a34a, 0 12px 24px rgba(22, 163, 74, 0.28); transform: translateY(-2px); }
+    .game-square-card.selected .sq-badge { background: #16a34a !important; color: #fff !important; }
+    .room-wait-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 11px 13px; border-radius: 13px; margin-bottom: 12px; font-size: 12.5px; font-weight: 600;
+      background: #fff8e6; border: 1px solid #f5d07a; color: #92400e;
+    }
+    .room-wait-banner.ready { background: #ecfdf3; border-color: #a7f3d0; color: #065f46; }
+    .room-lock-pill {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px; background: #ecfdf3; color: #047857; border: 1px solid #a7f3d0;
+    }
+    .room-lock-pill.locked { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+    .my-id-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, #f0f4ff 0%, #f6f2ff 100%);
+      border: 1px solid #d5e0ff; border-radius: 13px; padding: 9px 12px; margin-bottom: 12px;
+    }
+    .my-id-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; font-weight: 800; letter-spacing: 2px; color: #1b2880; direction: ltr; }
+    .dm-room-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 10px 14px; background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+      border-bottom: 1px solid #dfe5f6; font-size: 12.5px; color: #1e295d;
+    }
+    .dm-room-mini-tag {
+      display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; background: #e0e7ff; color: #312e81; margin-right: 6px;
+    }
+    .dm-room-mini-tag.locked { background: #fee2e2; color: #991b1b; }
+    .lock-mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .lock-mode-btn {
+      padding: 11px 10px; border-radius: 12px; border: 1.5px solid #dde3f2; background: #f8faff;
+      color: #34406b; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .lock-mode-btn.active { border-color: #3f63f6; background: #eef2ff; color: #1d3fd1; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .sub-tabs-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f2f5ff; padding: 5px; border-radius: 14px; margin: 12px 0; }
+    .sub-tab-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 0; background: transparent; color: #5b6588; font-family: inherit;
+      font-size: 13px; font-weight: 700; padding: 9px 10px; border-radius: 10px; cursor: pointer; transition: all 0.18s ease;
+    }
+    .sub-tab-btn.active { background: #fff; color: #1b2880; box-shadow: 0 3px 10px rgba(27, 40, 128, 0.12); }
+    .inline-feedback { font-size: 12.5px; font-weight: 600; padding: 9px 12px; border-radius: 11px; margin-bottom: 10px; }
+    .inline-feedback.ok { background: #ecfdf3; color: #047857; border: 1px solid #a7f3d0; }
+    .inline-feedback.err { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .spectator-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 13px; border-radius: 12px; margin-bottom: 8px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%); border: 1px solid #d5e0ff;
+      font-size: 13px; font-weight: 700; color: #1e295d;
+    }
+    .canvas-stage.readonly { cursor: default; }
+    .canvas-stage.readonly canvas { pointer-events: none; }
+    .profile-big-avatar { overflow: hidden; position: relative; cursor: pointer; flex-shrink: 0; }
+    .profile-big-avatar img, .player-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+    .player-avatar { overflow: hidden; flex-shrink: 0; }
+    .avatar-edit-badge {
+      position: absolute; bottom: 0; left: 0; right: 0; background: rgba(16, 23, 77, 0.72);
+      color: #fff; font-size: 9.5px; font-weight: 700; text-align: center; padding: 2px 0;
+    }
+    .crop-preview-wrap {
+      width: 240px; height: 240px; margin: 0 auto 14px; border-radius: 50%; overflow: hidden;
+      border: 3px solid #3f63f6; box-shadow: 0 8px 24px rgba(63, 99, 246, 0.22);
+      background: #10174d; touch-action: none; cursor: grab; position: relative;
+    }
+    .crop-preview-wrap:active { cursor: grabbing; }
+    .crop-preview-wrap canvas { width: 100%; height: 100%; display: block; }
+    .edit-name-row { display: flex; gap: 6px; margin-top: 8px; }
+    /* -------------------- نهاية القسم 6: rooms-games.css ----------------------- */
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ---------------------------------------------------------------------- -->
+  <!-- القسم أ: شاشة إنشاء الحساب وتسجيل الدخول (AUTH VIEW)                   -->
+  <!-- ---------------------------------------------------------------------- -->
+  <div class="auth-wrapper" id="authWrapper">
+    <main class="phone-frame" aria-label="تطبيق فكرة">
+      <header class="hero-header">
+        <svg class="hero-waves-svg" viewBox="0 0 405 225" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="waveBlueTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3050f8"/><stop offset="55%" stop-color="#6b8dff"/><stop offset="100%" stop-color="#9cb5ff"/></linearGradient>
+            <linearGradient id="waveLavender" x1="0" y1="0" x2="1" y2="0.6"><stop offset="0%" stop-color="#8b7dff"/><stop offset="55%" stop-color="#c39eff"/><stop offset="100%" stop-color="#e1b8ff"/></linearGradient>
+            <linearGradient id="waveDeepRoyal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#223de8"/><stop offset="100%" stop-color="#587bff"/></linearGradient>
+          </defs>
+          <rect width="405" height="225" fill="#2c4cf5"/>
+          <path d="M0,0 L405,0 L405,86 C340,126 250,42 150,82 C85,108 40,95 0,68 Z" fill="url(#waveBlueTop)"/>
+          <path d="M0,88 C68,54 148,118 242,88 C318,64 368,82 405,102 L405,156 C332,175 245,128 152,148 C82,163 36,144 0,126 Z" fill="url(#waveLavender)" opacity="0.9"/>
+          <path d="M0,124 C70,96 142,158 244,126 C324,101 370,122 405,134 L405,225 L0,225 Z" fill="#0f1547"/>
+        </svg>
+
+        <div class="hero-brand">
+          <svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="logoTopGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f5f8ff"/><stop offset="55%" stop-color="#9cbcff"/><stop offset="100%" stop-color="#6084ff"/></linearGradient>
+              <linearGradient id="logoBotGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c69bff"/><stop offset="55%" stop-color="#5a7aff"/><stop offset="100%" stop-color="#2c44f5"/></linearGradient>
+            </defs>
+            <circle cx="50" cy="50" r="46" fill="#0b1240"/>
+            <path d="M50,4 C75.4,4 96,24.6 96,50 C82,42 66,40 50,50 C34,60 18,58 4,50 C4,24.6 24.6,4 50,4 Z" fill="url(#logoTopGrad)"/>
+            <path d="M50,96 C24.6,96 4,75.4 4,50 C18,58 34,60 50,50 C66,40 82,42 96,50 C96,75.4 75.4,96 50,96 Z" fill="url(#logoBotGrad)"/>
+          </svg>
+          <span class="brand-name">فكرة</span>
+        </div>
+
+        <div class="hero-text">
+          <h1 class="hero-title" id="heroTitle">إنشاء حساب</h1>
+          <p class="hero-subtitle" id="heroSubtitle">انضم إلى فكرة والعب مع أصدقائك</p>
+        </div>
+        <svg class="hero-bottom-curve" viewBox="0 0 405 34" preserveAspectRatio="none"><path d="M0,20 Q202.5,0 405,20 L405,34 L0,34 Z" fill="#ffffff"/></svg>
+      </header>
+
+      <section class="form-sheet">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tabSignup">إنشاء حساب</button>
+          <button type="button" class="auth-tab" id="tabLogin">تسجيل الدخول</button>
+        </div>
+
+        <form id="signupForm" novalidate>
+          <div class="form-alert" id="signupAlert" role="alert"></div>
+          <div class="field-group" id="signupNameGroup">
+            <div class="input-box"><input type="text" id="signupName" placeholder="الاسم الكامل" autocomplete="name" /></div>
+            <div class="field-error-text">يرجى إدخال اسمك الكامل (حرفين على الأقل)</div>
+          </div>
+          <div class="field-group" id="signupEmailGroup">
+            <div class="input-box"><input type="email" id="signupEmail" placeholder="البريد الإلكتروني" autocomplete="email" dir="auto" /></div>
+            <div class="field-error-text">يرجى إدخال بريد إلكتروني صحيح</div>
+          </div>
+          <div class="field-group" id="signupPwGroup">
+            <div class="input-box">
+              <input type="password" id="signupPassword" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" data-target="signupPassword"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="strength-wrap" id="strengthWrap">
+              <div class="strength-bars"><div class="strength-bar" id="strBar1"></div><div class="strength-bar" id="strBar2"></div><div class="strength-bar" id="strBar3"></div><div class="strength-bar" id="strBar4"></div></div>
+              <div class="strength-meta"><span id="strengthLabel">قوة كلمة المرور</span><span>أضف أرقاماً أو رموزاً</span></div>
+            </div>
+            <div class="field-error-text">كلمة المرور يجب أن لا تقل عن 8 أحرف</div>
+          </div>
+          <div class="field-group" id="signupConfirmGroup">
+            <div class="input-box">
+              <input type="password" id="signupConfirmPassword" placeholder="تأكيد كلمة المرور" autocomplete="new-password" />
+              <button type="button" class="toggle-pw" data-target="signupConfirmPassword"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="field-error-text">كلمتا المرور غير متطابقتين</div>
+          </div>
+          <div class="check-row"><label class="check-label"><input type="checkbox" id="termsCheck" /><span>أوافق على <button type="button" class="link-btn" id="openTermsBtn">الشروط والأحكام</button></span></label></div>
+          <button type="submit" class="btn-primary" id="signupSubmitBtn">إنشاء الحساب</button>
+          <div class="form-footer">لديك حساب بالفعل؟ <button type="button" class="link-btn" id="switchToLoginBtn">تسجيل الدخول</button></div>
+        </form>
+
+        <form id="loginForm" class="hidden-view" novalidate>
+          <div class="form-alert" id="loginAlert" role="alert"></div>
+          <div class="field-group" id="loginEmailGroup">
+            <div class="input-box"><input type="email" id="loginEmail" placeholder="البريد الإلكتروني" autocomplete="email" dir="auto" /></div>
+            <div class="field-error-text">يرجى إدخال بريد إلكتروني صحيح</div>
+          </div>
+          <div class="field-group" id="loginPwGroup">
+            <div class="input-box">
+              <input type="password" id="loginPassword" placeholder="كلمة المرور" autocomplete="current-password" />
+              <button type="button" class="toggle-pw" data-target="loginPassword"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="field-error-text">يرجى إدخال كلمة المرور</div>
+          </div>
+          <div class="check-row">
+            <label class="check-label"><input type="checkbox" id="rememberMeCheck" checked /><span>تذكرني</span></label>
+            <button type="button" class="link-btn" id="openForgotBtn">نسيت كلمة المرور؟</button>
+          </div>
+          <button type="submit" class="btn-primary" id="loginSubmitBtn">تسجيل الدخول</button>
+          <button type="button" class="btn-faceid" id="faceIdBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1M15 10v1M12 10v3.5h-1M9.5 16a3.8 3.8 0 0 0 5 0"/></svg>
+            <span id="faceIdBtnLabel">الدخول باستخدام Face ID</span>
+          </button>
+          <div class="form-footer">ليس لديك حساب؟ <button type="button" class="link-btn" id="switchToSignupBtn">إنشاء حساب جديد</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+  <!-- -------------------- نهاية القسم أ: AUTH VIEW ------------------------- -->
+
+
+  <!-- ---------------------------------------------------------------------- -->
+  <!-- القسم ب: تطبيق فكرة الرئيسي (شاشة كاملة بدون فراغ أسود)                -->
+  <!-- ---------------------------------------------------------------------- -->
+  <div class="app-shell hidden-view" id="appShell">
+
+    <header class="app-topbar">
+      <svg class="app-topbar-waves" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="pWave1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3050f8"/><stop offset="55%" stop-color="#6b8dff"/><stop offset="100%" stop-color="#9cb5ff"/></linearGradient>
+        </defs>
+        <rect width="1440" height="200" fill="#1b2ca8"/>
+        <path d="M0,0 L1440,0 L1440,90 C1150,145 920,35 620,95 C350,145 170,105 0,72 Z" fill="url(#pWave1)" opacity="0.82"/>
+        <path d="M0,65 C280,18 520,130 820,78 C1090,32 1260,72 1440,98 L1440,200 L0,200 Z" fill="#0f1547" opacity="0.9"/>
+      </svg>
+
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="#0b1240"/>
+            <path d="M50,4 C75.4,4 96,24.6 96,50 C82,42 66,40 50,50 C34,60 18,58 4,50 C4,24.6 24.6,4 50,4 Z" fill="url(#logoTopGrad)"/>
+            <path d="M50,96 C24.6,96 4,75.4 4,50 C18,58 34,60 50,50 C66,40 82,42 96,50 C96,75.4 75.4,96 50,96 Z" fill="url(#logoBotGrad)"/>
+          </svg>
+          <div>
+            <div class="topbar-title-text" id="topbarTitle">فكرة</div>
+            <div class="topbar-page-sub" id="topbarSub">اختر لعبتك وابدأ التحدي</div>
+          </div>
+        </div>
+        <div class="topbar-user-pill">
+          <span class="online-dot"></span>
+          <span id="topbarUserName">—</span>
+        </div>
+      </div>
+
+      <svg class="app-topbar-curve" viewBox="0 0 1440 20" preserveAspectRatio="none"><path d="M0,12 Q720,0 1440,12 L1440,20 L0,20 Z" fill="#f4f6fc"/></svg>
+    </header>
+
+    <main class="app-container">
+      <!-- إشعارات دعوات الغرف الواردة -->
+      <div id="globalRoomInvitesBox"></div>
+
+      <!-- تبويب 1: الألعاب (شبكة مربعات 2×2) -->
+      <section id="tabGamesView">
+        <div class="section-heading">
+          <div>
+            <h2 class="section-title">الألعاب 🎮</h2>
+            <p class="section-sub">اضغط على أي لعبة للبدء فوراً أو داخل غرفة مع أصدقائك</p>
+          </div>
+          <span class="pill-tag">4 ألعاب</span>
+        </div>
+        <div class="games-square-grid">
+          <article class="game-square-card draw-theme" data-launch-game="draw">
+            <div class="sq-top"><div class="sq-icon">🎨</div><span class="sq-badge live">متاحة الآن</span></div>
+            <div class="sq-bottom"><div class="sq-title">تحدي الرسم</div><div class="sq-sub">ارسم وخمّن مع أصدقائك قبل انتهاء الوقت</div></div>
+          </article>
+          <article class="game-square-card trivia-theme" data-launch-game="trivia">
+            <div class="sq-top"><div class="sq-icon">⚡</div><span class="sq-badge live">متاحة الآن</span></div>
+            <div class="sq-bottom"><div class="sq-title">تحدي الأسئلة</div><div class="sq-sub">منافسة سرعة بديهة ومعلومات عامة</div></div>
+          </article>
+          <article class="game-square-card words-theme" data-launch-game="soon">
+            <div class="sq-top"><div class="sq-icon">🔤</div><span class="sq-badge">قريباً</span></div>
+            <div class="sq-bottom"><div class="sq-title">سباق الكلمات</div><div class="sq-sub">كوّن أكبر عدد من الكلمات بأسرع وقت</div></div>
+          </article>
+          <article class="game-square-card memory-theme" data-launch-game="soon">
+            <div class="sq-top"><div class="sq-icon">🧠</div><span class="sq-badge">قريباً</span></div>
+            <div class="sq-bottom"><div class="sq-title">تحدي الذاكرة</div><div class="sq-sub">طابق البطاقات المتشابهة قبل أصدقائك</div></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- تبويب 2: الأصدقاء + طلبات الصداقة الحقيقية -->
+      <section id="tabFriendsView" class="hidden-view">
+        <div class="card">
+          <div class="section-heading">
+            <div>
+              <h2 class="section-title">الأصدقاء</h2>
+              <p class="section-sub">أرسل طلب صداقة بالآيدي السهل أو البريد الإلكتروني</p>
+            </div>
+            <span class="pill-tag" id="friendsCountBadge">0</span>
+          </div>
+
+          <div class="my-id-strip">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">الآيدي الخاص بك</div>
+              <div class="my-id-val" id="friendsMyIdVal">00000</div>
+            </div>
+            <button type="button" class="btn-secondary" id="friendsCopyMyIdBtn" style="height:36px;padding:0 14px;font-size:12.5px;">نسخ الآيدي</button>
+          </div>
+
+          <form class="add-friend-bar" id="sendFriendReqForm">
+            <div class="input-box"><input type="text" id="friendLookupInput" placeholder="الآيدي (مثال: 48219) أو البريد" dir="auto" /></div>
+            <button type="submit" class="btn-primary" style="width:auto;padding:0 16px;height:46px;">إرسال طلب</button>
+          </form>
+          <div id="friendReqFeedback" class="inline-feedback hidden-view"></div>
+
+          <!-- تبويب فرعي: أصدقائي | طلبات الإضافة -->
+          <div class="sub-tabs-row">
+            <button type="button" class="sub-tab-btn active" id="subTabFriendsBtn">أصدقائي <span class="pill-tag" id="subFriendsCountPill">0</span></button>
+            <button type="button" class="sub-tab-btn" id="subTabRequestsBtn">طلبات الإضافة <span class="pill-tag amber" id="subRequestsCountPill">0</span></button>
+          </div>
+
+          <!-- لوحة أصدقائي -->
+          <div id="friendsPanelList">
+            <div id="friendsList"></div>
+          </div>
+
+          <!-- لوحة طلبات الإضافة (الواردة والمرسلة) -->
+          <div id="requestsPanelList" class="hidden-view">
+            <div id="incomingRequestsSection">
+              <div class="sub-block-title">طلبات الصداقة الواردة <span class="pill-tag amber" id="incomingCountTag">0</span></div>
+              <div id="incomingRequestsList"></div>
+            </div>
+            <div id="outgoingRequestsSection" style="margin-top:12px;">
+              <div class="sub-block-title">طلبات أرسلتها (بانتظار القبول)</div>
+              <div id="outgoingRequestsList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 3: الغرف (إنشاء / انضمام / دعوة صديق محدد بطلب قبول أو رفض) -->
+      <section id="tabRoomsView" class="hidden-view">
+        <div id="roomLobbyBox" class="card">
+          <h2 class="section-title" style="margin-bottom:4px;">غرف اللعب الجماعي</h2>
+          <p class="section-sub" style="margin-bottom:14px;">أنشئ غرفة خاصة، ثم اختر الصديق الذي تريد دعوته ليصله طلب دخول (قبول أو رفض).</p>
+          <div class="field-group"><div class="input-box"><input type="text" id="createRoomName" placeholder="اسم الغرفة (مثال: سهرة الشباب)" /></div></div>
+          <button type="button" class="btn-primary" id="createRoomBtn">إنشاء غرفة جديدة</button>
+          <div class="divider">أو الانضمام برمز غرفة</div>
+          <div style="display:flex;gap:8px;">
+            <div class="input-box" style="flex:1;"><input type="text" id="joinRoomCode" placeholder="رمز الغرفة (مثال: 4821)" dir="ltr" style="text-align:center;font-weight:700;letter-spacing:2px;" /></div>
+            <button type="button" class="btn-secondary" id="joinRoomBtn" style="height:48px;">انضمام</button>
+          </div>
+          <div id="activeRoomsPublicBox" class="hidden-view" style="margin-top:14px;">
+            <div class="sub-block-title">غرف أصدقائك النشطة الآن</div>
+            <div id="friendsActiveRoomsList"></div>
+          </div>
+        </div>
+
+        <div id="roomActiveBox" class="hidden-view">
+          <div class="card" style="margin-bottom:12px;padding:14px 16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div style="font-size:15.5px;font-weight:700;" id="roomTitleLabel">غرفة اللعب</div>
+                  <span class="room-lock-pill" id="roomLockStatusBadge">🔓 مفتوحة</span>
+                </div>
+                <div class="room-code-box" style="margin-top:6px;">
+                  <span style="font-size:11.5px;color:var(--text-muted);">رمز الغرفة:</span>
+                  <span class="room-code-val" id="activeRoomCode">0000</span>
+                  <button type="button" class="link-btn" id="copyRoomCodeBtn">نسخ</button>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn-secondary hidden-view" id="switchGameTopBtn" style="height:38px;">تغيير اللعبة</button>
+                <button type="button" class="btn-secondary hidden-view" id="roomLockSettingsBtn" style="height:38px;padding:0 11px;font-size:12px;">🔒 القفل</button>
+                <button type="button" class="btn-primary" id="openInviteFriendBtn" style="width:auto;height:38px;padding:0 13px;font-size:12.5px;">دعوة صديق</button>
+                <button type="button" class="btn-danger-soft" id="leaveRoomBtn">مغادرة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="roomGamePicker" style="margin-bottom:12px;">
+            <div class="section-heading"><h3 class="section-title">اختر اللعبة داخل الغرفة</h3></div>
+            <div class="room-wait-banner" id="roomWaitBanner">
+              <span id="roomWaitText">بانتظار انضمام لاعب واحد على الأقل لبدء اللعبة (1/2)</span>
+            </div>
+            <div class="games-square-grid">
+              <article class="game-square-card draw-theme" id="selectDrawGameBtn">
+                <div class="sq-top"><div class="sq-icon">🎨</div><span class="sq-badge live" id="drawSelectBadge">اختيار</span></div>
+                <div class="sq-bottom"><div class="sq-title">تحدي الرسم</div><div class="sq-sub">ارسم وخمّن مع أعضاء الغرفة</div></div>
+              </article>
+              <article class="game-square-card trivia-theme" id="selectTriviaGameBtn">
+                <div class="sq-top"><div class="sq-icon">⚡</div><span class="sq-badge live" id="triviaSelectBadge">اختيار</span></div>
+                <div class="sq-bottom"><div class="sq-title">تحدي الأسئلة</div><div class="sq-sub">5 أسئلة سريعة</div></div>
+              </article>
+            </div>
+            <button type="button" class="btn-primary" id="startSelectedGameBtn" disabled style="margin-top:14px;">بانتظار انضمام صديق...</button>
+          </div>
+
+          <div class="card hidden-view" id="drawGamePanel" style="margin-bottom:12px;">
+            <div class="draw-header-bar">
+              <div style="display:flex;align-items:center;gap:8px;"><span id="drawRoleBadge" class="pill-tag">اختر الكلمة</span><span id="drawWordDisplay" class="word-dashes">—</span></div>
+              <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;color:var(--text-muted);" id="drawRoundLabel">الجولة 1/3</span><span class="timer-pill" id="drawTimerPill">⏱ 60</span></div>
+            </div>
+            <div class="word-picker-panel hidden-view" id="wordPickerPanel">
+              <div style="font-size:15px;font-weight:700;">اختر كلمة لترسمها!</div>
+              <div class="word-choices" id="wordChoices"></div>
+            </div>
+            <div class="spectator-banner hidden-view" id="drawSpectatorBanner">
+              <span id="drawSpectatorText">👀 تشاهد الرسم مباشر</span>
+              <span class="pill-tag purple" style="font-size:10.5px;">مشاهد</span>
+            </div>
+            <div class="canvas-stage" id="drawCanvasStage"><canvas id="drawCanvas"></canvas></div>
+            <div class="draw-toolbar" id="drawToolbar">
+              <div class="color-palette" id="colorPalette"></div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <input type="range" id="brushSize" min="2" max="24" value="6" style="width:68px;accent-color:#3f63f6;" />
+                <button type="button" class="tool-chip" id="eraserBtn">ممحاة</button>
+                <button type="button" class="tool-chip" id="undoStrokeBtn">تراجع</button>
+                <button type="button" class="tool-chip" id="clearCanvasBtn">مسح</button>
+                <button type="button" class="tool-chip" id="nextRoundBtn" style="background:#eef2ff;color:#3f63f6;">إنهاء الجولة</button>
+              </div>
+            </div>
+            <div class="round-result-banner hidden-view" id="drawResultBanner">
+              <div style="font-size:17px;font-weight:700;" id="drawResultTitle">انتهت الجولة!</div>
+              <div style="font-size:13px;margin:4px 0 10px;" id="drawResultSub">—</div>
+              <div style="display:flex;justify-content:center;gap:8px;">
+                <button type="button" class="word-choice-btn" id="playNextDrawBtn">جولة جديدة</button>
+                <button type="button" class="word-choice-btn" id="switchFromDrawBtn" style="background:rgba(255,255,255,0.22);color:#fff;">تغيير اللعبة</button>
+              </div>
+            </div>
+            <form class="chat-form" id="drawGuessForm" style="margin-top:10px;border:1px solid #e4e8f4;border-radius:14px;">
+              <input type="text" class="chat-input" id="drawGuessInput" placeholder="اكتب تخمينك هنا..." autocomplete="off" />
+              <button type="submit" class="chat-send-btn">تخمين</button>
+            </form>
+          </div>
+
+          <div class="card hidden-view" id="triviaGamePanel" style="margin-bottom:12px;">
+            <div class="draw-header-bar">
+              <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">تحدي الأسئلة</span><span id="triviaProgressLabel" style="font-size:12.5px;color:var(--text-muted);">1 / 5</span></div>
+              <span class="timer-pill" id="triviaTimerPill">⏱ 15</span>
+            </div>
+            <div id="triviaBox"><div class="trivia-question" id="triviaQuestion">جاري التحميل...</div><div class="trivia-options" id="triviaOptions"></div></div>
+            <div class="round-result-banner hidden-view" id="triviaEndBanner">
+              <div style="font-size:18px;font-weight:700;">انتهى التحدي!</div>
+              <div style="font-size:13px;margin:4px 0 10px;" id="triviaEndSub">أحسنت!</div>
+              <div style="display:flex;justify-content:center;gap:8px;">
+                <button type="button" class="word-choice-btn" id="restartTriviaBtn">العب مجدداً</button>
+                <button type="button" class="word-choice-btn" id="switchFromTriviaBtn" style="background:rgba(255,255,255,0.22);color:#fff;">تغيير اللعبة</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="padding:14px 16px;">
+            <div class="section-heading" style="margin-bottom:4px;"><span style="font-size:14px;font-weight:700;">اللاعبون في الغرفة</span><span class="pill-tag" id="playersCountBadge">1</span></div>
+            <div class="players-list" id="playersList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 4: الدردشة الخاصة (كل صديق له محادثة مستقلة لحاله!) -->
+      <section id="tabChatView" class="hidden-view">
+        <!-- قائمة المحادثات الخاصة -->
+        <div id="dmListView" class="card">
+          <div class="section-heading">
+            <div>
+              <h2 class="section-title">المحادثات الخاصة 💬</h2>
+              <p class="section-sub">كل صديق له شات خاص مستقل بينك وبينه فقط</p>
+            </div>
+          </div>
+          <div id="dmFriendsList"></div>
+        </div>
+
+        <!-- شاشة المحادثة الخاصة مع صديق محدد -->
+        <div id="dmThreadView" class="hidden-view">
+          <div class="chat-card">
+            <div class="chat-header">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                <button type="button" class="mini-chip-btn" id="backToDmListBtn">رجوع</button>
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <div style="font-size:14px;font-weight:700;" id="activeChatTitle">محادثة</div>
+                    <span class="dm-room-mini-tag hidden-view" id="activeChatRoomTag">🎮 مسوي غرفة</span>
+                  </div>
+                  <div style="font-size:11px;color:var(--text-muted);" id="activeChatSub">دردشة خاصة</div>
+                </div>
+              </div>
+              <button type="button" class="btn-primary hidden-view" id="activeChatJoinRoomBtn" style="width:auto;height:32px;padding:0 11px;font-size:11.5px;">دخول الغرفة</button>
+              <span class="pill-tag green" id="activeChatPrivateTag">خاصة</span>
+            </div>
+            <div class="dm-room-banner hidden-view" id="dmFriendRoomBanner">
+              <span id="dmFriendRoomText">صديقك مسوي غرفة الآن</span>
+              <button type="button" class="mini-chip-btn primary" id="dmBannerJoinBtn">دخول الآن</button>
+            </div>
+            <div class="chat-messages" id="dmMessagesBox"></div>
+            <div class="chat-emoji-bar">
+              <button type="button" class="emoji-btn" data-dm-emoji="🔥">🔥</button>
+              <button type="button" class="emoji-btn" data-dm-emoji="😂">😂</button>
+              <button type="button" class="emoji-btn" data-dm-emoji="👏">👏</button>
+              <button type="button" class="emoji-btn" data-dm-emoji="🎮">🎮</button>
+              <button type="button" class="emoji-btn" data-dm-emoji="😎">😎</button>
+              <button type="button" class="emoji-btn" data-dm-emoji="❤️">❤️</button>
+            </div>
+            <form class="chat-form" id="dmChatForm">
+              <input type="text" class="chat-input" id="dmChatInput" placeholder="اكتب رسالتك الخاصة..." autocomplete="off" />
+              <button type="submit" class="chat-send-btn">إرسال</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب 5: حسابي -->
+      <section id="tabProfileView" class="hidden-view">
+        <div class="card">
+          <div class="profile-header-box">
+            <div class="profile-big-avatar" id="profileAvatarWrap" title="اضغط لتغيير الصورة">
+              <span id="profileAvatarChar">ف</span>
+              <span class="avatar-edit-badge">تغيير</span>
+            </div>
+            <input type="file" id="profileAvatarFileInput" accept="image/*" style="display:none;" />
+            <div style="min-width:0;flex:1;">
+              <div style="font-size:18px;font-weight:700;" id="profileNameVal">—</div>
+              <div style="font-size:12.5px;color:var(--text-muted);direction:ltr;text-align:right;" id="profileEmailVal">—</div>
+              <div class="room-code-box" style="margin-top:6px;padding:4px 10px;">
+                <span style="font-size:11px;color:var(--text-muted);">الآيدي الخاص بك:</span>
+                <span class="room-code-val" style="font-size:14px;letter-spacing:2px;" id="profileFriendCode">00000</span>
+                <button type="button" class="link-btn" id="copyFriendCodeBtn">نسخ</button>
+              </div>
+            </div>
+          </div>
+          <div class="edit-name-row" style="margin-bottom:12px;">
+            <div class="input-box" style="flex:1;height:40px;"><input type="text" id="editProfileNameInput" placeholder="اكتب اسمك الجديد..." style="font-size:13px;" /></div>
+            <button type="button" class="btn-secondary" id="saveProfileNameBtn" style="height:40px;padding:0 13px;font-size:12.5px;">حفظ الاسم</button>
+            <button type="button" class="btn-secondary" id="changeAvatarBtn" style="height:40px;padding:0 11px;font-size:12px;">الصورة</button>
+          </div>
+          <div class="profile-stat-row">
+            <div class="stat-tile"><div class="stat-val" id="statScore">0</div><div class="stat-lbl">النقاط</div></div>
+            <div class="stat-tile"><div class="stat-val" id="statFriends">0</div><div class="stat-lbl">الأصدقاء</div></div>
+            <div class="stat-tile"><div class="stat-val" id="statFaceState">غير مفعّل</div><div class="stat-lbl">Face ID</div></div>
+          </div>
+          <div class="my-id-strip" style="margin-bottom:10px;">
+            <div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">حالة الاتصال الأونلاين</div>
+              <div style="font-size:13px;font-weight:700;" id="firebaseStatusText">🟠 جارٍ الاتصال أونلاين...</div>
+            </div>
+          </div>
+          <button type="button" class="btn-secondary" id="profileFaceIdBtn" style="width:100%;margin-bottom:10px;">تفعيل Face ID لحسابي</button>
+          <button type="button" class="btn-danger-soft" id="profileLogoutBtn" style="width:100%;height:46px;">تسجيل الخروج</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- الشريط السفلي الزجاجي المتوهّج -->
+    <div class="floating-nav-wrap">
+      <nav class="liquid-nav" id="liquidNav" aria-label="التنقل الرئيسي">
+        <svg class="nav-wave-svg" id="navWaveSvg" viewBox="0 0 500 70" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navBumpStroke" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4e74ff" stop-opacity="0.35"/>
+              <stop offset="35%" stop-color="#7aa2ff"/>
+              <stop offset="50%" stop-color="#c4a6ff"/>
+              <stop offset="65%" stop-color="#6084ff"/>
+              <stop offset="100%" stop-color="#4e74ff" stop-opacity="0.35"/>
+            </linearGradient>
+            <linearGradient id="navBumpFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6b8dff" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#10174d" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <path class="nav-wave-path" id="navWavePath" d="M 32,68 L 468,68" />
+        </svg>
+
+        <button type="button" class="liquid-nav-item active" data-tab="games">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span class="nav-active-dot"></span><span>الألعاب</span>
+        </button>
+
+        <button type="button" class="liquid-nav-item" data-tab="friends">
+          <span class="nav-unread-badge hidden-view" id="friendsUnreadDot"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.2 3.1-5.5 7-5.5s7 2.3 7 5.5M18 8v6M15 11h6"/></svg>
+          <span class="nav-active-dot"></span><span>الأصدقاء</span>
+        </button>
+
+        <button type="button" class="liquid-nav-item" data-tab="rooms">
+          <span class="nav-unread-badge hidden-view" id="roomsUnreadDot"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="nav-active-dot"></span><span>الغرف</span>
+        </button>
+
+        <button type="button" class="liquid-nav-item" data-tab="chat">
+          <span class="nav-unread-badge hidden-view" id="chatUnreadDot"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.8A8 8 0 1 1 21 12Z"/></svg>
+          <span class="nav-active-dot"></span><span>الدردشة</span>
+        </button>
+
+        <button type="button" class="liquid-nav-item" data-tab="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          <span class="nav-active-dot"></span><span>حسابي</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+  <!-- -------------------- نهاية القسم ب: التطبيق الرئيسي ------------------ -->
+
+
+  <!-- ---------------------------------------------------------------------- -->
+  <!-- القسم ج: النوافذ المنبثقة (دعوة صديق محدد / Face ID / OTP / Terms)      -->
+  <!-- ---------------------------------------------------------------------- -->
+  <div class="mini-modal-backdrop" id="inviteFriendModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">دعوة صديق إلى الغرفة</h3>
+      <p class="sheet-sub">اختر الصديق الذي تريد إرسال طلب انضمام له ليقبل أو يرفض:</p>
+      <div id="inviteFriendsPickerList"></div>
+      <button type="button" class="btn-secondary" id="closeInviteModalBtn" style="width:100%;margin-top:12px;">إغلاق</button>
+    </div>
+  </div>
+
+  <div class="mini-modal-backdrop" id="roomLockModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">إعدادات خصوصية الغرفة</h3>
+      <p class="sheet-sub">خلّها مفتوحة لأصدقائك أو اقفلها برمز دخول خاص:</p>
+      <div class="lock-mode-row">
+        <button type="button" class="lock-mode-btn active" id="lockModeOpenBtn">🔓 مفتوحة</button>
+        <button type="button" class="lock-mode-btn" id="lockModeLockedBtn">🔒 مقفلة برمز</button>
+      </div>
+      <div class="field-group hidden-view" id="roomPinInputGroup">
+        <div class="input-box"><input type="text" id="roomPinValueInput" maxlength="6" inputmode="numeric" placeholder="أدخل رمز القفل (مثال: 1234)" dir="ltr" style="text-align:center;font-weight:800;letter-spacing:3px;" /></div>
+      </div>
+      <button type="button" class="btn-primary" id="saveRoomLockBtn">حفظ الإعداد</button>
+      <button type="button" class="btn-secondary" id="closeRoomLockBtn" style="width:100%;margin-top:8px;">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="mini-modal-backdrop" id="joinPinModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">🔒 هذه الغرفة مقفلة برمز</h3>
+      <p class="sheet-sub" id="joinPinRoomDesc">أدخل رمز الدخول للانضمام إلى الغرفة:</p>
+      <form id="joinPinForm">
+        <div class="field-group">
+          <div class="input-box"><input type="text" id="joinPinInput" maxlength="6" inputmode="numeric" placeholder="رمز الدخول" dir="ltr" style="text-align:center;font-weight:800;letter-spacing:3px;" /></div>
+        </div>
+        <button type="submit" class="btn-primary">تأكيد ودخول</button>
+        <button type="button" class="btn-secondary" id="cancelJoinPinBtn" style="width:100%;margin-top:8px;">إلغاء</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="faceid-overlay" id="faceIdOverlay" role="dialog" aria-modal="true">
+    <div class="faceid-card">
+      <div class="faceid-stage">
+        <div class="stage-layer" id="stageIcon"><svg width="124" height="124" viewBox="0 0 120 120" fill="none" stroke="#4ade80" stroke-width="3.6" stroke-linecap="round"><path d="M12 36 V22 Q12 12 22 12 H36M84 12 H98 Q108 12 108 22 V36M108 84 V98 Q108 108 98 108 H84M36 108 H22 Q12 108 12 98 V84M40 42 V52M80 42 V52M62 42 V64 Q62 71 54 71 H51M39 81 Q60 97 81 81"/></svg></div>
+        <div class="stage-layer" id="stageMesh"><svg width="144" height="144" viewBox="0 0 160 160" fill="none"><g stroke="#4ade80" stroke-width="2.6" stroke-linecap="round"><path d="M16 42 V24 Q16 16 24 16 H42M118 16 H136 Q144 16 144 24 V42M144 118 V136 Q144 144 136 144 H118M42 144 H24 Q16 144 16 136 V118"/></g><g stroke="#5eff96" stroke-width="1"><path d="M80 28 L104 34 L118 54 L120 82 L113 108 L97 128 L80 135 L63 128 L47 108 L40 82 L42 54 L56 34 Z M80 28 L80 135 M48 44 L80 49 L112 44 M51 73 Q61 68 72 73 Q61 78 51 73 Z M88 73 Q99 68 109 73 Q99 78 88 73 Z M73 65 L75 88 L80 94 L85 88 L87 65 M62 108 L80 115 L98 108"/></g></svg><div class="scan-laser"></div></div>
+        <div class="stage-layer" id="stageProcessing"><div class="processing-ring"></div></div>
+        <div class="stage-layer" id="stageUnlocked"><svg width="96" height="96" viewBox="0 0 84 84" fill="none"><circle cx="42" cy="42" r="34" stroke="#4ade80" stroke-width="5.2"/><path d="M27 43 L37.5 53.5 L57 32" stroke="#4ade80" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="faceid-status-text" id="faceIdStatusText">جارٍ المسح</div>
+      <div class="faceid-sub-text" id="faceIdSubText"></div>
+      <button type="button" class="faceid-cancel-btn" id="faceIdCancelBtn">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="mini-modal-backdrop" id="verifyModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">تأكيد البريد الإلكتروني</h3>
+      <p class="sheet-sub">أدخل رمز التحقق لتفعيل حسابك في فكرة.</p>
+      <div class="otp-demo-box"><span>رمز التحقق:</span><span class="otp-code-badge" id="verifyDemoCode">000000</span></div>
+      <form id="verifyOtpForm" novalidate>
+        <div class="field-group" id="verifyCodeGroup"><div class="input-box"><input type="text" id="verifyCodeInput" placeholder="6 أرقام" inputmode="numeric" maxlength="6" dir="ltr" style="text-align:center;letter-spacing:3px;font-weight:700;" /></div><div class="field-error-text">رمز غير صحيح</div></div>
+        <div class="check-row"><label class="check-label"><input type="checkbox" id="enrollFaceAfterVerify" checked /><span>تفعيل الدخول عبر Face ID لحسابي</span></label></div>
+        <button type="submit" class="btn-primary">تأكيد وتفعيل</button>
+        <button type="button" class="btn-secondary" id="cancelVerifyBtn" style="width:100%;margin-top:8px;">إلغاء</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="mini-modal-backdrop" id="forgotModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">استعادة كلمة المرور</h3>
+      <p class="sheet-sub">أدخل البريد الإلكتروني المسجّل لدينا.</p>
+      <form id="forgotStep1Form"><div class="field-group"><div class="input-box"><input type="email" id="forgotEmail" placeholder="البريد الإلكتروني" dir="auto" /></div></div><button type="submit" class="btn-primary">إرسال الرمز</button><button type="button" class="btn-secondary" id="closeForgotBtn" style="width:100%;margin-top:8px;">إغلاق</button></form>
+      <form id="forgotStep2Form" class="hidden-view"><div class="otp-demo-box"><span>رمز الاستعادة:</span><span class="otp-code-badge" id="forgotDemoCode">000000</span></div><div class="field-group"><div class="input-box"><input type="text" id="forgotCode" placeholder="رمز التحقق" dir="ltr" style="text-align:center;font-weight:700;" /></div></div><div class="field-group"><div class="input-box"><input type="password" id="forgotNewPw" placeholder="كلمة مرور جديدة (8 أحرف على الأقل)" /></div></div><button type="submit" class="btn-primary">تحديث</button><button type="button" class="btn-secondary" id="backForgotBtn" style="width:100%;margin-top:8px;">رجوع</button></form>
+    </div>
+  </div>
+
+  <div class="mini-modal-backdrop" id="avatarCropModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">ضبط مقاس صورة حسابك</h3>
+      <p class="sheet-sub">اسحب الصورة لتحريكها داخل الدائرة واستخدم شريط التكبير:</p>
+      <div class="crop-preview-wrap" id="cropPreviewWrap">
+        <canvas id="avatarCropCanvas" width="240" height="240"></canvas>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span style="font-size:12px;color:var(--text-muted);font-weight:700;">تصغير</span>
+        <input type="range" id="cropZoomRange" min="1" max="3" step="0.02" value="1" style="flex:1;accent-color:#3f63f6;" />
+        <span style="font-size:12px;color:var(--text-muted);font-weight:700;">تكبير</span>
+      </div>
+      <button type="button" class="btn-primary" id="saveAvatarCropBtn">حفظ الصورة</button>
+      <button type="button" class="btn-danger-soft" id="removeAvatarBtn" style="width:100%;height:40px;margin-top:8px;">حذف الصورة الحالية</button>
+      <button type="button" class="btn-secondary" id="cancelAvatarCropBtn" style="width:100%;margin-top:8px;">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="mini-modal-backdrop" id="termsModal">
+    <div class="mini-modal-sheet">
+      <h3 class="sheet-title">الشروط والأحكام — فكرة</h3>
+      <div style="font-size:12.5px;color:#4b5578;line-height:1.75;margin-bottom:14px;">
+        <p>1. يتم التحقق من كلمات المرور بتشفير SHA-256 مع Salt عشوائي.</p>
+        <p>2. لا توجد أسماء وهمية؛ كل صديق أو محادثة أو دعوة غرفة تكون بين حسابات حقيقية مسجّلة في متصفحك.</p>
+      </div>
+      <button type="button" class="btn-primary" id="acceptTermsBtn">موافق</button>
+    </div>
+  </div>
+  <!-- -------------------- نهاية القسم ج: النوافذ المنبثقة ------------------- -->
+
+
+  <script>
+    /* -------------------------------------------------------------------------- */
+    /* القسم 0: إعدادات Firebase أونلاين (firebase-config.js)                     */
+    /* الصق بيانات مشروعك من Firebase Console هنا لتشتغل الغرف والشات أونلاين     */
+    /* -------------------------------------------------------------------------- */
+    const FIKRA_FIREBASE_CONFIG = {
+      databaseURL: "https://fkrhw-36d1e-default-rtdb.firebaseio.com"
+    };
+    /* -------------------- نهاية القسم 0: firebase-config.js ------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 1: أدوات مساعدة عامة (utils.js)                                     */
+    /* -------------------------------------------------------------------------- */
+    const UtilsModule = (function () {
+      let toastTimer = null;
+      function showToast(msg, duration = 2600) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg; el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), duration);
+      }
+      function readStorage(key, fallback) {
+        try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
+      }
+      function writeStorage(key, val) {
+        let ok = false;
+        try { if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); ok = true; } catch (e) { ok = false; }
+        if (window.FirebaseSyncModule && !window.FirebaseSyncModule.isApplyingRemote()) {
+          window.FirebaseSyncModule.pushKey(key, val);
+        }
+        return ok;
+      }
+      function copyText(text, label = 'تم النسخ') {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label + ': ' + text + ' ✓')).catch(() => fallbackCopy(text, label));
+        } else fallbackCopy(text, label);
+      }
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast(label + ': ' + text + ' ✓'); } catch (e) { showToast(text); }
+        document.body.removeChild(ta);
+      }
+      function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+      function toEnglishDigits(s) {
+        return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+      }
+      function normalizeArabic(s) { return String(s || '').trim().toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652]/g, ''); }
+      function renderAvatarInner(userOrObj) {
+        if (userOrObj && userOrObj.avatarUrl) {
+          return `<img src="${userOrObj.avatarUrl}" alt="" />`;
+        }
+        const n = (userOrObj && userOrObj.name) ? String(userOrObj.name) : 'ف';
+        return n.charAt(0);
+      }
+      function avatarColor(email) {
+        const colors = ['#3f63f6', '#7c3aed', '#0ea5e9', '#10b981', '#f59e0b', '#ec4899'];
+        let sum = 0; for (let i = 0; i < String(email).length; i++) sum += email.charCodeAt(i);
+        return colors[sum % colors.length];
+      }
+      function timeNow() {
+        const n = new Date();
+        return String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0');
+      }
+      return { showToast, readStorage, writeStorage, copyText, isValidEmail, toEnglishDigits, normalizeArabic, renderAvatarInner, avatarColor, timeNow };
+    })();
+    /* -------------------- نهاية القسم 1: utils.js ----------------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 2: قناة المزامنة المباشرة بين الحسابات والتبويبات (realtime.js)      */
+    /* -------------------------------------------------------------------------- */
+    const RealtimeBus = (function () {
+      let channel = null;
+      const listeners = [];
+      try { if ('BroadcastChannel' in window) channel = new BroadcastChannel('fikra_realtime_v3'); } catch (e) {}
+      if (channel) {
+        channel.addEventListener('message', (ev) => {
+          listeners.forEach(fn => { try { fn(ev.data); } catch (e) {} });
+        });
+      }
+      window.addEventListener('storage', (ev) => {
+        if (ev.key && ev.key.startsWith('fikra_')) {
+          listeners.forEach(fn => { try { fn({ type: 'STORAGE_SYNC', key: ev.key }); } catch (e) {} });
+        }
+      });
+      function emitLocal(payload) {
+        listeners.forEach(fn => { try { fn(payload); } catch (e) {} });
+      }
+      function emit(payload) {
+        if (channel) { try { channel.postMessage(payload); } catch (e) {} }
+        if (window.FirebaseSyncModule && payload && (payload.type === 'DRAW_STROKE' || payload.type === 'DRAW_CLEAR' || payload.type === 'DRAW_UNDO')) {
+          window.FirebaseSyncModule.pushRoomEvent(payload);
+        }
+      }
+      function on(fn) { listeners.push(fn); }
+      return { emit, emitLocal, on };
+    })();
+    /* -------------------- نهاية القسم 2: realtime.js -------------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 2.5: محرّك المزامنة السحابية عبر Firebase (firebase-sync.js)         */
+    /* -------------------------------------------------------------------------- */
+    const FirebaseSyncModule = (function () {
+      const ROOT = 'app_v2';
+      const KEY_MAP = {
+        'fikra_v2_users': ROOT + '/users',
+        'fikra_v2_friend_requests': ROOT + '/friendRequests',
+        'fikra_v2_dm_threads': ROOT + '/dmThreads',
+        'fikra_v2_room_invites': ROOT + '/roomInvites',
+        'fikra_v2_rooms': ROOT + '/rooms'
+      };
+      const EVENT_TYPE_MAP = {
+        'fikra_v2_users': 'USERS_UPDATED',
+        'fikra_v2_friend_requests': 'FRIENDS_UPDATED',
+        'fikra_v2_dm_threads': 'DM_UPDATED',
+        'fikra_v2_room_invites': 'INVITES_UPDATED',
+        'fikra_v2_rooms': 'ROOMS_UPDATED'
+      };
+
+      let db = null;
+      let connected = false;
+      let applyingRemote = false;
+      let watchedRoomCode = null;
+      let roomEventsRef = null;
+      let sdkPromise = null;
+      const bootTime = Date.now();
+      // تنظيف البيانات التجريبية القديمة لمرة واحدة فقط
+      try {
+        ['fikra_users_v1', 'fikra_session_v1', 'fikra_friend_requests_v1', 'fikra_dm_threads_v2', 'fikra_room_invites_v1', 'fikra_rooms_v1'].forEach(k => localStorage.removeItem(k));
+      } catch (e) {}
+
+      function safeKey(str) {
+        return String(str || '').toLowerCase().replace(/[.#$\[\]\/@]/g, '_');
+      }
+
+      function setStatusUI(text, color) {
+        const el = document.getElementById('firebaseStatusText');
+        if (el) { el.textContent = text; el.style.color = color || ''; }
+      }
+
+      function getActiveConfig() {
+        return (FIKRA_FIREBASE_CONFIG && FIKRA_FIREBASE_CONFIG.databaseURL) ? FIKRA_FIREBASE_CONFIG : null;
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const ex = document.querySelector(`script[src="${src}"]`);
+          if (ex) { resolve(); return; }
+          const sc = document.createElement('script');
+          sc.src = src; sc.async = true;
+          sc.onload = () => resolve();
+          sc.onerror = () => reject(new Error('SDK load failed'));
+          document.head.appendChild(sc);
+        });
+      }
+
+      async function ensureSdk() {
+        if (window.firebase && window.firebase.database) return;
+        if (!sdkPromise) {
+          sdkPromise = loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js')
+            .then(() => loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'));
+        }
+        await sdkPromise;
+      }
+
+      function readLocal(key, fallback) {
+        try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fallback; } catch (e) { return fallback; }
+      }
+
+      function mergeUsers(remoteRaw) {
+        const remoteArr = Array.isArray(remoteRaw) ? remoteRaw.filter(Boolean) : (remoteRaw && typeof remoteRaw === 'object' ? Object.values(remoteRaw).filter(Boolean) : []);
+        const localArr = readLocal('fikra_v2_users', []);
+        const byEmail = new Map();
+        (Array.isArray(localArr) ? localArr : []).forEach(u => { if (u && u.email) byEmail.set(u.email.toLowerCase(), u); });
+        remoteArr.forEach(u => { if (u && u.email) byEmail.set(u.email.toLowerCase(), u); });
+        const merged = Array.from(byEmail.values());
+        // If local had a user missing on Firebase, push that child up so nobody gets lost!
+        const remoteEmails = new Set(remoteArr.map(u => u && u.email ? u.email.toLowerCase() : ''));
+        (Array.isArray(localArr) ? localArr : []).forEach(u => {
+          if (u && u.email && !remoteEmails.has(u.email.toLowerCase())) {
+            try { db.ref(ROOT + '/' + 'users/' + safeKey(u.email)).set(u); } catch (e) {}
+          }
+        });
+        return merged;
+      }
+
+      function normalizeListById(remoteRaw) {
+        if (Array.isArray(remoteRaw)) return remoteRaw.filter(Boolean);
+        if (remoteRaw && typeof remoteRaw === 'object') return Object.values(remoteRaw).filter(Boolean);
+        return [];
+      }
+
+      function applyRemoteValue(localKey, val) {
+        applyingRemote = true;
+        try {
+          if (localKey === 'fikra_v2_users') {
+            const merged = mergeUsers(val);
+            localStorage.setItem(localKey, JSON.stringify(merged));
+          } else if (localKey === 'fikra_v2_friend_requests' || localKey === 'fikra_v2_room_invites') {
+            const arr = normalizeListById(val);
+            localStorage.setItem(localKey, JSON.stringify(arr));
+          } else if (localKey === 'fikra_v2_dm_threads') {
+            const norm = {};
+            if (val && typeof val === 'object') {
+              Object.keys(val).forEach(pk => {
+                const rawThread = val[pk];
+                const list = Array.isArray(rawThread)
+                  ? rawThread.filter(Boolean)
+                  : (rawThread && typeof rawThread === 'object' ? Object.values(rawThread).filter(Boolean) : []);
+                list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+                norm[pk] = list;
+              });
+            }
+            localStorage.setItem(localKey, JSON.stringify(norm));
+          } else if (localKey === 'fikra_v2_rooms') {
+            const norm = {};
+            if (val && typeof val === 'object') {
+              Object.keys(val).forEach(code => {
+                const rm = val[code];
+                if (rm && typeof rm === 'object' && !rm.closed) {
+                  rm.players = Array.isArray(rm.players)
+                    ? rm.players.filter(Boolean)
+                    : (rm.players && typeof rm.players === 'object' ? Object.values(rm.players).filter(Boolean) : []);
+                  if (rm.drawState && rm.drawState.strokes && !Array.isArray(rm.drawState.strokes)) {
+                    rm.drawState.strokes = Object.values(rm.drawState.strokes).filter(Boolean);
+                  }
+                  norm[code] = rm;
+                }
+              });
+            }
+            localStorage.setItem(localKey, JSON.stringify(norm));
+          } else {
+            localStorage.setItem(localKey, JSON.stringify(val && typeof val === 'object' ? val : {}));
+          }
+          RealtimeBus.emitLocal({ type: EVENT_TYPE_MAP[localKey], key: localKey, remote: true });
+        } catch (e) {} finally {
+          applyingRemote = false;
+        }
+      }
+
+      function syncLocalSeedToCloud() {
+        if (!db) return;
+        const localUsers = readLocal('fikra_v2_users', []);
+        if (Array.isArray(localUsers)) {
+          localUsers.forEach(u => {
+            if (u && u.email) { try { db.ref(ROOT + '/' + 'users/' + safeKey(u.email)).update(u); } catch (e) {} }
+          });
+        }
+      }
+
+      function attachListeners() {
+        if (!db) return;
+        db.ref('.info/connected').on('value', snap => {
+          connected = !!snap.val();
+          if (connected) {
+            setStatusUI('🟢 متصل أونلاين', '#047857');
+            syncLocalSeedToCloud();
+          } else {
+            setStatusUI('🟠 جارٍ الاتصال أونلاين...', '#b45309');
+          }
+        });
+        Object.keys(KEY_MAP).forEach(localKey => {
+          const path = KEY_MAP[localKey];
+          db.ref(path).on('value', snap => {
+            applyRemoteValue(localKey, snap.val());
+          });
+        });
+      }
+
+      async function connect(cfg) {
+        if (!cfg || !cfg.databaseURL) {
+          setStatusUI('🟡 وضع محلي', '#6b7280');
+          return false;
+        }
+        setStatusUI('🟠 جارٍ الاتصال أونلاين...', '#b45309');
+        try {
+          await ensureSdk();
+          if (!window.firebase.apps.length) window.firebase.initializeApp(cfg);
+          db = window.firebase.database();
+          attachListeners();
+          return true;
+        } catch (e) {
+          setStatusUI('🔴 تعذّر الاتصال أونلاين', '#b91c1c');
+          return false;
+        }
+      }
+
+      // Safe child-level writes (never wipe other users' records!)
+      function pushKey(localKey, val) {
+        if (!db || !KEY_MAP[localKey]) return;
+        try {
+          if (localKey === 'fikra_v2_users' && Array.isArray(val)) {
+            const updates = {};
+            val.forEach(u => { if (u && u.email) updates[safeKey(u.email)] = u; });
+            db.ref(ROOT + '/' + 'users').update(updates);
+          } else if (localKey === 'fikra_v2_friend_requests' && Array.isArray(val)) {
+            const obj = {};
+            val.forEach(r => { if (r && r.id) obj[r.id] = r; });
+            db.ref(ROOT + '/' + 'friendRequests').set(obj);
+          } else if (localKey === 'fikra_v2_room_invites' && Array.isArray(val)) {
+            const obj = {};
+            val.forEach(i => { if (i && i.id) obj[i.id] = i; });
+            db.ref(ROOT + '/' + 'roomInvites').set(obj);
+          } else if (localKey === 'fikra_v2_rooms' && val && typeof val === 'object') {
+            // Rooms use child-level upsertRoom / removeRoom so stale clients never resurrect deleted rooms
+          } else if (localKey === 'fikra_v2_dm_threads' && val && typeof val === 'object') {
+            // DM messages use child-level pushDmMessage for instant valid-key delivery
+          }
+        } catch (e) {}
+      }
+
+      function upsertUser(user) {
+        if (!db || !user || !user.email) return;
+        try { db.ref(ROOT + '/' + 'users/' + safeKey(user.email)).set(user); } catch (e) {}
+      }
+
+      function upsertFriendRequest(req) {
+        if (!db || !req || !req.id) return;
+        try { db.ref(ROOT + '/' + 'friendRequests/' + req.id).set(req); } catch (e) {}
+      }
+
+      function removeFriendRequest(reqId) {
+        if (!db || !reqId) return;
+        try { db.ref(ROOT + '/' + 'friendRequests/' + reqId).remove(); } catch (e) {}
+      }
+
+      function normalizeRoom(rm) {
+        if (!rm || typeof rm !== 'object' || rm.closed) return null;
+        const ps = Array.isArray(rm.players)
+          ? rm.players.filter(Boolean)
+          : (rm.players && typeof rm.players === 'object' ? Object.values(rm.players).filter(Boolean) : []);
+        rm.players = ps;
+        if (rm.drawState && rm.drawState.strokes && !Array.isArray(rm.drawState.strokes)) {
+          rm.drawState.strokes = Object.values(rm.drawState.strokes).filter(Boolean);
+        }
+        return rm;
+      }
+
+      function upsertRoom(roomObj) {
+        if (!db || !roomObj || !roomObj.code) return;
+        try {
+          const clean = {
+            ...roomObj,
+            players: Array.isArray(roomObj.players) ? roomObj.players.filter(Boolean) : []
+          };
+          db.ref(ROOT + '/' + 'rooms/' + roomObj.code).set(clean);
+        } catch (e) {}
+      }
+
+      async function fetchRoomOnce(code) {
+        if (!db || !code) return null;
+        try {
+          const snap = await db.ref(ROOT + '/rooms/' + code).once('value');
+          return normalizeRoom(snap.val());
+        } catch (e) { return null; }
+      }
+
+      async function joinRoomPlayer(code, playerObj) {
+        if (!db || !code || !playerObj) return null;
+        try {
+          const ref = db.ref(ROOT + '/rooms/' + code);
+          const res = await ref.transaction(cur => {
+            if (!cur || cur.closed) return cur;
+            const ps = Array.isArray(cur.players)
+              ? cur.players.filter(Boolean)
+              : (cur.players && typeof cur.players === 'object' ? Object.values(cur.players).filter(Boolean) : []);
+            const idx = ps.findIndex(x => x && x.id === playerObj.id);
+            if (idx === -1) ps.push(playerObj);
+            else ps[idx] = { ...ps[idx], ...playerObj };
+            cur.players = ps;
+            return cur;
+          });
+          return res.committed ? normalizeRoom(res.snapshot.val()) : null;
+        } catch (e) { return null; }
+      }
+
+      async function leaveRoomPlayer(code, playerId) {
+        if (!db || !code || !playerId) return;
+        try {
+          const ref = db.ref(ROOT + '/rooms/' + code);
+          await ref.transaction(cur => {
+            if (!cur || cur.closed) return cur;
+            const ps = Array.isArray(cur.players)
+              ? cur.players.filter(Boolean)
+              : (cur.players && typeof cur.players === 'object' ? Object.values(cur.players).filter(Boolean) : []);
+            const next = ps.filter(x => x && x.id !== playerId);
+            if (next.length === 0) return null;
+            cur.players = next;
+            return cur;
+          });
+        } catch (e) {}
+      }
+
+      function upsertInvite(inv) {
+        if (!db || !inv || !inv.id) return;
+        try { db.ref(ROOT + '/roomInvites/' + inv.id).set(inv); } catch (e) {}
+      }
+
+      function removeInvite(invId) {
+        if (!db || !invId) return;
+        try { db.ref(ROOT + '/roomInvites/' + invId).remove(); } catch (e) {}
+      }
+
+      function pushDmMessage(pk, msgObj) {
+        if (!db || !pk || !msgObj || !msgObj.id) return;
+        try {
+          db.ref(ROOT + '/' + 'dmThreads/' + safeKey(pk) + '/' + msgObj.id).set(msgObj);
+        } catch (e) {}
+      }
+
+      function registerHostDisconnect(roomCode) {
+        if (!db || !roomCode) return;
+        try {
+          db.ref(ROOT + '/' + 'rooms/' + roomCode).onDisconnect().remove();
+        } catch (e) {}
+      }
+
+      function removeRoom(roomCode) {
+        if (!db || !roomCode) return;
+        try {
+          db.ref(ROOT + '/' + 'rooms/' + roomCode).onDisconnect().cancel();
+          db.ref(ROOT + '/' + 'roomEvents/' + roomCode).push({ type: 'ROOM_CLOSED', roomCode, ts: Date.now() });
+          db.ref(ROOT + '/' + 'rooms/' + roomCode).remove();
+          setTimeout(() => { try { db.ref(ROOT + '/' + 'roomEvents/' + roomCode).remove(); } catch (e) {} }, 1500);
+        } catch (e) {}
+      }
+
+      let roomStateRef = null;
+      let dmThreadRef = null;
+      function watchRoom(roomCode) {
+        if (roomEventsRef) { try { roomEventsRef.off(); } catch (e) {} roomEventsRef = null; }
+        if (roomStateRef) { try { roomStateRef.off(); } catch (e) {} roomStateRef = null; }
+        watchedRoomCode = roomCode || null;
+        if (!db || !watchedRoomCode) return;
+        // Direct listener on this exact room so host leaving kicks guests instantaneously!
+        let seenRoomOnce = false;
+        roomStateRef = db.ref(ROOT + '/rooms/' + watchedRoomCode);
+        roomStateRef.on('value', snap => {
+          const rm = snap.val();
+          if (rm && !rm.closed) {
+            seenRoomOnce = true;
+            const ps = Array.isArray(rm.players) ? rm.players.filter(Boolean) : (rm.players && typeof rm.players === 'object' ? Object.values(rm.players).filter(Boolean) : []);
+            const hostAlive = ps.some(p => p && p.id === rm.hostEmail);
+            if (!hostAlive) {
+              RealtimeBus.emitLocal({ type: 'ROOM_CLOSED', roomCode: watchedRoomCode });
+            }
+          } else if (seenRoomOnce || (rm && rm.closed)) {
+            RealtimeBus.emitLocal({ type: 'ROOM_CLOSED', roomCode: watchedRoomCode });
+          }
+        });
+        roomEventsRef = db.ref(ROOT + '/roomEvents/' + watchedRoomCode);
+        roomEventsRef.limitToLast(80).on('child_added', snap => {
+          const ev = snap.val();
+          if (!ev || (ev.ts && ev.ts < bootTime)) return;
+          RealtimeBus.emitLocal(ev);
+        });
+      }
+      function watchDmThread(pk) {
+        if (dmThreadRef) { try { dmThreadRef.off(); } catch (e) {} dmThreadRef = null; }
+        if (!db || !pk) return;
+        const safePk = safeKey(pk);
+        dmThreadRef = db.ref(ROOT + '/dmThreads/' + safePk);
+        dmThreadRef.on('value', snap => {
+          const val = snap.val();
+          const list = Array.isArray(val) ? val.filter(Boolean) : (val && typeof val === 'object' ? Object.values(val).filter(Boolean) : []);
+          list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          applyingRemote = true;
+          try {
+            const all = readLocal('fikra_v2_dm_threads', {});
+            all[safePk] = list;
+            localStorage.setItem('fikra_v2_dm_threads', JSON.stringify(all));
+            RealtimeBus.emitLocal({ type: 'DM_UPDATED', key: 'fikra_v2_dm_threads', remote: true });
+          } catch (e) {} finally { applyingRemote = false; }
+        });
+      }
+
+      function pushRoomEvent(payload) {
+        if (!db || !payload || !payload.roomCode) return;
+        try {
+          db.ref(ROOT + '/' + 'roomEvents/' + payload.roomCode).push({ ...payload, ts: Date.now() });
+        } catch (e) {}
+      }
+
+      function init() {
+        const cfg = getActiveConfig();
+        if (cfg) connect(cfg);
+        else setStatusUI('🟡 وضع محلي', '#6b7280');
+      }
+
+      return {
+        init, connect, pushKey, upsertUser, upsertFriendRequest, removeFriendRequest,
+        upsertRoom, fetchRoomOnce, joinRoomPlayer, leaveRoomPlayer, upsertInvite, removeInvite, removeRoom, registerHostDisconnect, pushDmMessage, watchDmThread, watchRoom, pushRoomEvent, safeKey,
+        isApplyingRemote: () => applyingRemote,
+        isConnected: () => connected
+      };
+    })();
+    window.FirebaseSyncModule = FirebaseSyncModule;
+    /* -------------------- نهاية القسم 2.5: firebase-sync.js ------------------ */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 3: نظام الحسابات والمصادقة و Face ID (auth.js)                       */
+    /* -------------------------------------------------------------------------- */
+    const AuthModule = (function () {
+      const STORAGE_USERS_KEY = 'fikra_v2_users';
+      const STORAGE_SESSION_KEY = 'fikra_v2_session';
+      const LOCAL_FACEID_KEY = 'fikra_local_faceid_emails_v1';
+      function getLocalFaceEmails() {
+        const arr = UtilsModule.readStorage(LOCAL_FACEID_KEY, []);
+        return Array.isArray(arr) ? arr.map(x => String(x).toLowerCase()) : [];
+      }
+      function isLocalFaceEnrolled(email) {
+        return !!email && getLocalFaceEmails().includes(String(email).toLowerCase());
+      }
+      function setLocalFaceEnrolled(email, enabled) {
+        const em = String(email || '').toLowerCase();
+        let list = getLocalFaceEmails().filter(x => x !== em);
+        if (enabled && em) list.push(em);
+        UtilsModule.writeStorage(LOCAL_FACEID_KEY, list);
+      }
+      let memoryUsers = [], memorySession = null, currentUser = null;
+      let failedAttempts = {}, lockoutUntil = 0;
+      let pendingSignup = null, pendingForgot = null;
+      let faceTimers = [], isScanning = false, onLoginCb = null, onLogoutCb = null;
+
+      function generateEasyId(existingUsers) {
+        const used = new Set((existingUsers || []).map(u => String(u.friendCode || '')));
+        for (let i = 0; i < 40; i++) {
+          const code = String(Math.floor(10000 + Math.random() * 90000));
+          if (!used.has(code)) return code;
+        }
+        return String(Date.now()).slice(-5);
+      }
+      function getUsers() {
+        const s = UtilsModule.readStorage(STORAGE_USERS_KEY, null);
+        if (Array.isArray(s)) {
+          let dirty = false;
+          s.forEach(u => {
+            if (!u.friendCode || /^@fikra-/i.test(String(u.friendCode))) {
+              u.friendCode = generateEasyId(s);
+              dirty = true;
+            }
+            if (typeof u.score !== 'number') { u.score = 0; dirty = true; }
+          });
+          if (dirty) UtilsModule.writeStorage(STORAGE_USERS_KEY, s);
+          memoryUsers = s; return s;
+        }
+        return memoryUsers;
+      }
+      function addUserScore(email, pts) {
+        const users = getUsers();
+        const idx = users.findIndex(u => u.email === email);
+        if (idx === -1) return 0;
+        users[idx].score = (Number(users[idx].score) || 0) + pts;
+        saveUsers(users);
+        if (currentUser && currentUser.email === email) currentUser = users[idx];
+        return users[idx].score;
+      }
+      function saveUsers(u) { memoryUsers = u; UtilsModule.writeStorage(STORAGE_USERS_KEY, u); }
+      function getSession() { const s = UtilsModule.readStorage(STORAGE_SESSION_KEY, undefined); if (s !== undefined) { memorySession = s; return s; } return memorySession; }
+      function saveSession(s, p) { memorySession = s; UtilsModule.writeStorage(STORAGE_SESSION_KEY, p ? s : null); }
+      function generateSalt() {
+        const b = new Uint8Array(12);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b); else for (let i = 0; i < b.length; i++) b[i] = Math.random() * 256 | 0;
+        return Array.from(b).map(x => x.toString(16).padStart(2, '0')).join('');
+      }
+      function generateOtp() { return String(Math.floor(100000 + Math.random() * 900000)); }
+      async function hashPassword(pw, salt) {
+        const input = salt + ':' + pw + ':fikra-auth';
+        if (window.crypto && crypto.subtle && window.TextEncoder) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        let h1 = 0x811c9dc5; for (let i = 0; i < input.length; i++) { h1 ^= input.charCodeAt(i); h1 = Math.imul(h1, 0x01000193); }
+        return (h1 >>> 0).toString(16).padStart(8, '0');
+      }
+
+      function clearFaceTimers() { faceTimers.forEach(clearTimeout); faceTimers = []; }
+      function setFaceStage(stage) {
+        ['stageIcon', 'stageMesh', 'stageProcessing', 'stageUnlocked'].forEach(id => document.getElementById(id).classList.remove('visible'));
+        const map = { icon: 'stageIcon', mesh: 'stageMesh', processing: 'stageProcessing', unlocked: 'stageUnlocked' };
+        if (map[stage]) document.getElementById(map[stage]).classList.add('visible');
+      }
+      function startFaceIdFlow({ statusLabel, subText, doneLabel, onSuccess }) {
+        if (isScanning) return; isScanning = true; clearFaceTimers();
+        const ov = document.getElementById('faceIdOverlay'), st = document.getElementById('faceIdStatusText'), sub = document.getElementById('faceIdSubText'), cb = document.getElementById('faceIdCancelBtn');
+        cb.classList.remove('hidden'); st.textContent = statusLabel || 'جارٍ المسح'; sub.textContent = subText || '';
+        setFaceStage('icon'); ov.classList.add('active');
+        faceTimers.push(setTimeout(() => setFaceStage('mesh'), 600));
+        faceTimers.push(setTimeout(() => { setFaceStage('processing'); st.textContent = 'جارٍ التحقق'; }, 2200));
+        faceTimers.push(setTimeout(() => { setFaceStage('unlocked'); st.textContent = doneLabel || 'تم التطابق'; cb.classList.add('hidden'); }, 3250));
+        faceTimers.push(setTimeout(() => { ov.classList.remove('active'); isScanning = false; if (onSuccess) onSuccess(); }, 4050));
+      }
+
+      function toggleFaceIdForCurrent(onDone) {
+        if (!currentUser) return;
+        if (isLocalFaceEnrolled(currentUser.email)) {
+          setLocalFaceEnrolled(currentUser.email, false);
+          UtilsModule.showToast('تم تعطيل Face ID على هذا الجهاز');
+          if (onDone) onDone(currentUser);
+        } else {
+          startFaceIdFlow({
+            statusLabel: 'تسجيل بصمة الوجه', subText: currentUser.name, doneLabel: 'تم التفعيل على جهازك ✓',
+            onSuccess: () => {
+              setLocalFaceEnrolled(currentUser.email, true);
+              UtilsModule.showToast('تم تفعيل Face ID على هذا الجهاز فقط ✓');
+              if (onDone) onDone(currentUser);
+            }
+          });
+        }
+      }
+      function updateProfileInfo(patch) {
+        if (!currentUser) return null;
+        const users = getUsers(), idx = users.findIndex(u => u.email === currentUser.email);
+        if (idx === -1) return null;
+        if (patch.name) users[idx].name = patch.name;
+        if ('avatarUrl' in patch) users[idx].avatarUrl = patch.avatarUrl || '';
+        saveUsers(users);
+        currentUser = users[idx];
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertUser(currentUser);
+        return currentUser;
+      }
+
+      function showAlert(id, msg, type = 'error') { const el = document.getElementById(id); el.textContent = msg; el.className = 'form-alert show' + (type === 'info' ? ' info' : type === 'warn' ? ' warn' : ''); }
+      function hideAlert(id) { const el = document.getElementById(id); el.className = 'form-alert'; el.textContent = ''; }
+      function setErr(gId, msg) { const g = document.getElementById(gId); g.classList.add('has-error'); g.querySelector('.input-box').classList.add('error'); if (msg) g.querySelector('.field-error-text').textContent = msg; }
+      function clrErr(ids) { ids.forEach(id => { const g = document.getElementById(id); g.classList.remove('has-error'); g.querySelector('.input-box').classList.remove('error'); }); }
+
+      function showSignupView() {
+        hideAlert('signupAlert'); hideAlert('loginAlert');
+        document.getElementById('tabSignup').classList.add('active'); document.getElementById('tabLogin').classList.remove('active');
+        document.getElementById('loginForm').classList.add('hidden-view'); document.getElementById('signupForm').classList.remove('hidden-view');
+        document.getElementById('heroTitle').textContent = 'إنشاء حساب'; document.getElementById('heroSubtitle').textContent = 'انضم إلى فكرة والعب مع أصدقائك';
+      }
+      function showLoginView() {
+        hideAlert('signupAlert'); hideAlert('loginAlert');
+        const localEmails = getLocalFaceEmails();
+        const en = getUsers().slice().reverse().find(u => localEmails.includes(String(u.email || '').toLowerCase()));
+        document.getElementById('faceIdBtn').classList.toggle('enrolled', !!en);
+        document.getElementById('faceIdBtnLabel').textContent = en ? 'الدخول عبر Face ID (' + en.name.split(' ')[0] + ')' : 'الدخول باستخدام Face ID';
+        document.getElementById('tabLogin').classList.add('active'); document.getElementById('tabSignup').classList.remove('active');
+        document.getElementById('signupForm').classList.add('hidden-view'); document.getElementById('loginForm').classList.remove('hidden-view');
+        document.getElementById('heroTitle').textContent = 'مرحباً بعودتك'; document.getElementById('heroSubtitle').textContent = 'سجّل دخولك للوصول إلى فكرة';
+      }
+
+      function enterApp(user, method, persist = true) {
+        currentUser = user;
+        saveSession({ email: user.email, method, loggedInAt: Date.now() }, persist);
+        document.getElementById('authWrapper').classList.add('hidden-view');
+        document.getElementById('appShell').classList.remove('hidden-view');
+        if (onLoginCb) onLoginCb(user);
+      }
+
+      function logout() {
+        if (onLogoutCb) onLogoutCb();
+        memorySession = null; UtilsModule.writeStorage(STORAGE_SESSION_KEY, null); currentUser = null;
+        document.getElementById('appShell').classList.add('hidden-view');
+        document.getElementById('authWrapper').classList.remove('hidden-view');
+        document.getElementById('loginForm').reset(); document.getElementById('signupForm').reset();
+        document.getElementById('strengthWrap').classList.remove('active');
+        showLoginView(); UtilsModule.showToast('تم تسجيل الخروج بنجاح');
+      }
+
+      function init({ onLogin, onLogout }) {
+        onLoginCb = onLogin; onLogoutCb = onLogout;
+        document.getElementById('tabSignup').addEventListener('click', showSignupView);
+        document.getElementById('tabLogin').addEventListener('click', showLoginView);
+        document.getElementById('switchToSignupBtn').addEventListener('click', showSignupView);
+        document.getElementById('switchToLoginBtn').addEventListener('click', showLoginView);
+        document.querySelectorAll('.toggle-pw').forEach(btn => btn.addEventListener('click', () => {
+          const inp = document.getElementById(btn.dataset.target); inp.type = inp.type === 'password' ? 'text' : 'password';
+        }));
+        document.getElementById('signupPassword').addEventListener('input', e => {
+          const v = e.target.value, w = document.getElementById('strengthWrap');
+          if (!v) { w.classList.remove('active'); return; } w.classList.add('active');
+          let s = 0; if (v.length >= 8) s++; if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++; if (/\d/.test(v)) s++; if (/[^A-Za-z0-9]/.test(v) || v.length >= 12) s++;
+          const cols = ['#ef4444', '#f59e0b', '#3b82f6', '#16a34a'], lbls = ['ضعيفة', 'مقبولة', 'جيدة', 'قوية جداً'], idx = Math.max(0, Math.min(3, s - 1));
+          ['strBar1', 'strBar2', 'strBar3', 'strBar4'].forEach((id, i) => document.getElementById(id).style.background = i < s ? cols[idx] : '#e8ecf5');
+          document.getElementById('strengthLabel').textContent = v.length < 8 ? 'قصيرة جداً' : 'القوة: ' + lbls[idx];
+        });
+        document.getElementById('openTermsBtn').addEventListener('click', () => document.getElementById('termsModal').classList.add('open'));
+        document.getElementById('acceptTermsBtn').addEventListener('click', () => { document.getElementById('termsCheck').checked = true; document.getElementById('termsModal').classList.remove('open'); });
+        document.getElementById('faceIdCancelBtn').addEventListener('click', () => { clearFaceTimers(); isScanning = false; document.getElementById('faceIdOverlay').classList.remove('active'); });
+
+        document.getElementById('faceIdBtn').addEventListener('click', () => {
+          const users = getUsers(), em = document.getElementById('loginEmail').value.trim().toLowerCase();
+          const localEmails = getLocalFaceEmails();
+          const target = em
+            ? (localEmails.includes(em) ? users.find(u => u.email === em) : null)
+            : users.slice().reverse().find(u => localEmails.includes(String(u.email || '').toLowerCase()));
+          if (!target) { showAlert('loginAlert', 'Face ID غير مفعّل لأي حساب على هذا الجهاز.', 'warn'); return; }
+          startFaceIdFlow({ statusLabel: 'جارٍ المسح', subText: target.name, doneLabel: 'تم الفتح', onSuccess: () => enterApp(target, 'Face ID', true) });
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', async e => {
+          e.preventDefault(); hideAlert('signupAlert'); clrErr(['signupNameGroup', 'signupEmailGroup', 'signupPwGroup', 'signupConfirmGroup']);
+          const name = document.getElementById('signupName').value.trim(), email = document.getElementById('signupEmail').value.trim().toLowerCase();
+          const pw = document.getElementById('signupPassword').value, cpw = document.getElementById('signupConfirmPassword').value;
+          let ok = true;
+          if (name.length < 2) { setErr('signupNameGroup'); ok = false; }
+          if (!UtilsModule.isValidEmail(email)) { setErr('signupEmailGroup'); ok = false; }
+          if (pw.length < 8) { setErr('signupPwGroup'); ok = false; }
+          if (cpw !== pw || !cpw) { setErr('signupConfirmGroup'); ok = false; }
+          if (!ok) return;
+          if (!document.getElementById('termsCheck').checked) { showAlert('signupAlert', 'يرجى الموافقة على الشروط والأحكام.'); return; }
+          if (getUsers().some(u => u.email === email)) { setErr('signupEmailGroup', 'هذا البريد مسجّل بالفعل'); showAlert('signupAlert', 'سجّل دخولك بدلاً من ذلك.', 'info'); return; }
+          const salt = generateSalt(), passwordHash = await hashPassword(pw, salt), otp = generateOtp();
+          pendingSignup = { name, email, salt, passwordHash, otp, friendCode: generateEasyId(getUsers()) };
+          document.getElementById('verifyDemoCode').textContent = otp;
+          document.getElementById('verifyCodeInput').value = '';
+          document.getElementById('verifyModal').classList.add('open');
+          UtilsModule.showToast('رمز التحقق: ' + otp, 4000);
+        });
+
+        document.getElementById('verifyOtpForm').addEventListener('submit', e => {
+          e.preventDefault(); if (!pendingSignup) return;
+          if (document.getElementById('verifyCodeInput').value.trim() !== pendingSignup.otp) { setErr('verifyCodeGroup', 'رمز غير صحيح'); return; }
+          const wantFace = document.getElementById('enrollFaceAfterVerify').checked;
+          const user = { name: pendingSignup.name, email: pendingSignup.email, salt: pendingSignup.salt, passwordHash: pendingSignup.passwordHash, friendCode: pendingSignup.friendCode, score: 0, faceIdEnabled: false };
+          const all = getUsers(); all.push(user); saveUsers(all); pendingSignup = null;
+          document.getElementById('verifyModal').classList.remove('open');
+          if (wantFace) startFaceIdFlow({ statusLabel: 'تفعيل Face ID على جهازك', subText: user.name, doneLabel: 'تم التفعيل ✓', onSuccess: () => { setLocalFaceEnrolled(user.email, true); enterApp(user, 'Face ID', true); } });
+          else enterApp(user, 'البريد الإلكتروني', true);
+        });
+        document.getElementById('cancelVerifyBtn').addEventListener('click', () => { document.getElementById('verifyModal').classList.remove('open'); pendingSignup = null; });
+
+        document.getElementById('loginForm').addEventListener('submit', async e => {
+          e.preventDefault(); if (Date.now() < lockoutUntil) return;
+          hideAlert('loginAlert'); clrErr(['loginEmailGroup', 'loginPwGroup']);
+          const email = document.getElementById('loginEmail').value.trim().toLowerCase(), pw = document.getElementById('loginPassword').value;
+          const user = getUsers().find(u => u.email === email);
+          if (!user) { setErr('loginEmailGroup', 'غير مسجّل'); showAlert('loginAlert', 'لا يوجد حساب بهذا البريد. أنشئ حساباً أولاً.'); return; }
+          if ((await hashPassword(pw, user.salt)) !== user.passwordHash) {
+            failedAttempts[email] = (failedAttempts[email] || 0) + 1;
+            setErr('loginPwGroup', 'كلمة المرور غير صحيحة');
+            if (failedAttempts[email] >= 5) { lockoutUntil = Date.now() + 30000; showAlert('loginAlert', 'تم الإيقاف المؤقت 30 ثانية.'); }
+            else showAlert('loginAlert', 'كلمة المرور غير صحيحة. المتبقي: ' + (5 - failedAttempts[email]));
+            return;
+          }
+          failedAttempts[email] = 0; enterApp(user, 'كلمة المرور', document.getElementById('rememberMeCheck').checked);
+        });
+
+        document.getElementById('openForgotBtn').addEventListener('click', () => { document.getElementById('forgotStep1Form').classList.remove('hidden-view'); document.getElementById('forgotStep2Form').classList.add('hidden-view'); document.getElementById('forgotModal').classList.add('open'); });
+        document.getElementById('closeForgotBtn').addEventListener('click', () => document.getElementById('forgotModal').classList.remove('open'));
+        document.getElementById('backForgotBtn').addEventListener('click', () => { document.getElementById('forgotStep2Form').classList.add('hidden-view'); document.getElementById('forgotStep1Form').classList.remove('hidden-view'); });
+        document.getElementById('forgotStep1Form').addEventListener('submit', e => {
+          e.preventDefault(); const em = document.getElementById('forgotEmail').value.trim().toLowerCase();
+          if (!getUsers().some(u => u.email === em)) { UtilsModule.showToast('البريد غير مسجّل'); return; }
+          const otp = generateOtp(); pendingForgot = { email: em, otp }; document.getElementById('forgotDemoCode').textContent = otp;
+          document.getElementById('forgotStep1Form').classList.add('hidden-view'); document.getElementById('forgotStep2Form').classList.remove('hidden-view');
+        });
+        document.getElementById('forgotStep2Form').addEventListener('submit', async e => {
+          e.preventDefault(); if (!pendingForgot || document.getElementById('forgotCode').value.trim() !== pendingForgot.otp) { UtilsModule.showToast('رمز غير صحيح'); return; }
+          const npw = document.getElementById('forgotNewPw').value; if (npw.length < 8) { UtilsModule.showToast('8 أحرف على الأقل'); return; }
+          const all = getUsers(), i = all.findIndex(u => u.email === pendingForgot.email);
+          if (i !== -1) { const salt = generateSalt(); all[i].salt = salt; all[i].passwordHash = await hashPassword(npw, salt); saveUsers(all); }
+          pendingForgot = null; document.getElementById('forgotModal').classList.remove('open'); showLoginView(); UtilsModule.showToast('تم تحديث كلمة المرور ✓');
+        });
+
+        const sess = getSession();
+        if (sess && sess.email) { const u = getUsers().find(x => x.email === sess.email); if (u) { enterApp(u, sess.method || 'جلسة محفوظة', true); return; } }
+        showSignupView();
+      }
+
+      return { init, logout, toggleFaceIdForCurrent, isLocalFaceEnrolled, updateProfileInfo, addUserScore, getCurrentUser: () => currentUser, getUsers };
+    })();
+    /* -------------------- نهاية القسم 3: auth.js ------------------------------ */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 4: الشريط السفلي الزجاجي المتوهّج (bottom-nav.js)                    */
+    /* -------------------------------------------------------------------------- */
+    const BottomNavModule = (function () {
+      const TITLES = {
+        games: ['فكرة', 'اختر لعبتك وابدأ التحدي'],
+        friends: ['الأصدقاء', 'إرسال وقبول طلبات الصداقة'],
+        rooms: ['الغرف', 'أنشئ غرفة وادعُ أصدقاءك'],
+        chat: ['الدردشة', 'محادثة خاصة لكل صديق لحاله'],
+        profile: ['حسابي', 'بياناتك ورمز الصديق الخاص بك']
+      };
+
+      function updateWave(btn) {
+        const nav = document.getElementById('liquidNav');
+        const svg = document.getElementById('navWaveSvg');
+        const pathEl = document.getElementById('navWavePath');
+        if (!nav || !btn || !pathEl) return;
+        const navRect = nav.getBoundingClientRect();
+        if (!navRect.width) return;
+        const btnRect = btn.getBoundingClientRect();
+        const W = navRect.width, H = navRect.height;
+        svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+        const cx = btnRect.left - navRect.left + btnRect.width / 2;
+        const half = Math.min(48, btnRect.width * 0.56);
+        const topY = 6, baseY = H - 2;
+        const leftX = Math.max(18, cx - half);
+        const rightX = Math.min(W - 18, cx + half);
+        const d = `M 28,${baseY} L ${leftX},${baseY} C ${leftX + (cx - leftX) * 0.5},${baseY} ${cx - (cx - leftX) * 0.42},${topY} ${cx},${topY} C ${cx + (rightX - cx) * 0.42},${topY} ${rightX - (rightX - cx) * 0.5},${baseY} ${rightX},${baseY} L ${W - 28},${baseY}`;
+        pathEl.setAttribute('d', d);
+      }
+
+      function switchTab(tabId) {
+        const views = { games: 'tabGamesView', friends: 'tabFriendsView', rooms: 'tabRoomsView', chat: 'tabChatView', profile: 'tabProfileView' };
+        Object.keys(views).forEach(k => document.getElementById(views[k]).classList.toggle('hidden-view', k !== tabId));
+        document.querySelectorAll('.liquid-nav-item').forEach(btn => {
+          const active = btn.dataset.tab === tabId;
+          btn.classList.toggle('active', active);
+          if (active) requestAnimationFrame(() => updateWave(btn));
+        });
+        if (TITLES[tabId]) {
+          document.getElementById('topbarTitle').textContent = TITLES[tabId][0];
+          document.getElementById('topbarSub').textContent = TITLES[tabId][1];
+        }
+        if (tabId === 'friends') FriendsModule.render();
+        if (tabId === 'chat') DirectChatModule.renderFriendsList();
+        if (tabId === 'rooms') { RoomsModule.renderLobbyFriendsRooms(); DrawGameModule.resizeCanvas(); }
+      }
+
+      function init() {
+        document.querySelectorAll('.liquid-nav-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        window.addEventListener('resize', () => { const a = document.querySelector('.liquid-nav-item.active'); if (a) updateWave(a); });
+      }
+      return { init, switchTab, refreshWave: () => { const a = document.querySelector('.liquid-nav-item.active'); if (a) requestAnimationFrame(() => updateWave(a)); } };
+    })();
+    /* -------------------- نهاية القسم 4: bottom-nav.js ------------------------ */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 5: نظام الأصدقاء وطلبات الصداقة الحقيقية (friends.js)                */
+    /* بدون أي أسماء وهمية — قبول / رفض / إلغاء                                   */
+    /* -------------------------------------------------------------------------- */
+    const FriendsModule = (function () {
+      const REQ_KEY = 'fikra_v2_friend_requests';
+      let activeSubTab = 'friends'; // 'friends' | 'requests'
+
+      function getRequests() { const s = UtilsModule.readStorage(REQ_KEY, []); return Array.isArray(s) ? s : []; }
+      function saveRequests(list) { UtilsModule.writeStorage(REQ_KEY, list); RealtimeBus.emit({ type: 'FRIENDS_UPDATED' }); }
+
+      function setFeedback(msg, isOk) {
+        const el = document.getElementById('friendReqFeedback');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'inline-feedback ' + (isOk ? 'ok' : 'err');
+        el.classList.remove('hidden-view');
+      }
+
+      function switchSubTab(tab) {
+        activeSubTab = tab;
+        document.getElementById('subTabFriendsBtn').classList.toggle('active', tab === 'friends');
+        document.getElementById('subTabRequestsBtn').classList.toggle('active', tab === 'requests');
+        document.getElementById('friendsPanelList').classList.toggle('hidden-view', tab !== 'friends');
+        document.getElementById('requestsPanelList').classList.toggle('hidden-view', tab !== 'requests');
+      }
+
+      function getMyFriends() {
+        const me = AuthModule.getCurrentUser(); if (!me) return [];
+        const users = AuthModule.getUsers();
+        const accepted = getRequests().filter(r => r.status === 'accepted' && (r.fromEmail === me.email || r.toEmail === me.email));
+        const emails = accepted.map(r => r.fromEmail === me.email ? r.toEmail : r.fromEmail);
+        return Array.from(new Set(emails)).map(em => users.find(u => u.email === em)).filter(Boolean);
+      }
+
+      function sendRequest(query) {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const q = UtilsModule.toEnglishDigits(query).trim().toLowerCase().replace(/^#/, '');
+        if (!q) {
+          setFeedback('أدخل الآيدي أو البريد الإلكتروني أولاً', false);
+          UtilsModule.showToast('أدخل الآيدي أو البريد الإلكتروني');
+          return;
+        }
+        const users = AuthModule.getUsers();
+        const target = users.find(u => u.email.toLowerCase() === q || String(u.friendCode || '').toLowerCase() === q);
+        if (!target) {
+          setFeedback('لم يتم العثور على حساب بالآيدي أو البريد: ' + q + ' — تأكد إن صديقك مسجّل ومتصل أونلاين', false);
+          UtilsModule.showToast('لا يوجد حساب مسجّل بهذا الآيدي أو البريد');
+          return;
+        }
+        if (target.email === me.email) {
+          setFeedback('لا يمكنك إرسال طلب صداقة لنفسك', false);
+          UtilsModule.showToast('لا يمكنك إضافة نفسك');
+          return;
+        }
+        const reqs = getRequests();
+        const existing = reqs.find(r => (r.fromEmail === me.email && r.toEmail === target.email) || (r.fromEmail === target.email && r.toEmail === me.email));
+        if (existing) {
+          if (existing.status === 'accepted') {
+            setFeedback('أنت و ' + target.name + ' أصدقاء بالفعل ✓', true);
+            UtilsModule.showToast('أنتما أصدقاء بالفعل ✓');
+          } else {
+            setFeedback('يوجد طلب صداقة معلّق بينك وبين ' + target.name, false);
+            UtilsModule.showToast('يوجد طلب صداقة معلّق بينكما');
+            switchSubTab('requests');
+          }
+          return;
+        }
+        const newReq = {
+          id: 'fr_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+          fromEmail: me.email,
+          fromName: me.name,
+          fromCode: me.friendCode,
+          toEmail: target.email,
+          toName: target.name,
+          toCode: target.friendCode,
+          status: 'pending',
+          createdAt: Date.now()
+        };
+        reqs.push(newReq);
+        saveRequests(reqs);
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertFriendRequest(newReq);
+        setFeedback('تم إرسال طلب الصداقة إلى ' + target.name + ' ✓', true);
+        UtilsModule.showToast('تم إرسال طلب الصداقة إلى ' + target.name + ' ✓');
+        switchSubTab('requests');
+        render();
+      }
+
+      function respond(reqId, accept) {
+        const reqs = getRequests();
+        const idx = reqs.findIndex(r => r.id === reqId);
+        if (idx === -1) return;
+        if (accept) {
+          reqs[idx].status = 'accepted';
+          if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertFriendRequest(reqs[idx]);
+          UtilsModule.showToast('تم قبول طلب الصداقة ✓');
+          switchSubTab('friends');
+        } else {
+          reqs.splice(idx, 1);
+          if (window.FirebaseSyncModule) window.FirebaseSyncModule.removeFriendRequest(reqId);
+          UtilsModule.showToast('تم رفض / إلغاء الطلب');
+        }
+        saveRequests(reqs);
+        render();
+        DirectChatModule.renderFriendsList();
+      }
+
+      function removeFriend(friendEmail) {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const all = getRequests();
+        const toRemove = all.filter(r => (r.fromEmail === me.email && r.toEmail === friendEmail) || (r.fromEmail === friendEmail && r.toEmail === me.email));
+        const kept = all.filter(r => !((r.fromEmail === me.email && r.toEmail === friendEmail) || (r.fromEmail === friendEmail && r.toEmail === me.email)));
+        toRemove.forEach(r => { if (window.FirebaseSyncModule) window.FirebaseSyncModule.removeFriendRequest(r.id); });
+        saveRequests(kept); render(); DirectChatModule.renderFriendsList();
+        UtilsModule.showToast('تمت إزالة الصديق');
+      }
+
+      function render() {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const users = AuthModule.getUsers();
+        const reqs = getRequests();
+        const incoming = reqs.filter(r => r.status === 'pending' && r.toEmail === me.email);
+        const outgoing = reqs.filter(r => r.status === 'pending' && r.fromEmail === me.email);
+        const friends = getMyFriends();
+
+        document.getElementById('friendsUnreadDot').classList.toggle('hidden-view', incoming.length === 0);
+        document.getElementById('friendsCountBadge').textContent = String(friends.length);
+        document.getElementById('subFriendsCountPill').textContent = String(friends.length);
+        document.getElementById('subRequestsCountPill').textContent = String(incoming.length);
+        document.getElementById('statFriends').textContent = String(friends.length);
+        const myIdEl = document.getElementById('friendsMyIdVal');
+        if (myIdEl) myIdEl.textContent = me.friendCode || '—';
+
+        // الطلبات الواردة
+        const incList = document.getElementById('incomingRequestsList');
+        document.getElementById('incomingCountTag').textContent = String(incoming.length);
+        incList.innerHTML = '';
+        if (incoming.length === 0) {
+          incList.innerHTML = `<div class="empty-state" style="padding:14px;">لا توجد طلبات إضافة واردة حالياً</div>`;
+        } else {
+          incoming.forEach(r => {
+            const sender = users.find(u => u.email === r.fromEmail) || { name: r.fromName || r.fromEmail, email: r.fromEmail, friendCode: r.fromCode || '' };
+            const row = document.createElement('div'); row.className = 'friend-row';
+            row.innerHTML = `
+              <div class="friend-info">
+                <div class="player-avatar" style="background:${UtilsModule.avatarColor(sender.email)}">${UtilsModule.renderAvatarInner(sender)}</div>
+                <div><div class="friend-name">${sender.name}</div><div class="friend-meta">آيدي: ${sender.friendCode || '—'} • طلب صداقة جديد</div></div>
+              </div>
+              <div class="friend-actions">
+                <button type="button" class="btn-success" data-acc="${r.id}">قبول</button>
+                <button type="button" class="mini-chip-btn danger" data-rej="${r.id}">رفض</button>
+              </div>`;
+            row.querySelector('[data-acc]').addEventListener('click', () => respond(r.id, true));
+            row.querySelector('[data-rej]').addEventListener('click', () => respond(r.id, false));
+            incList.appendChild(row);
+          });
+        }
+
+        // قائمة الأصدقاء الحقيقيين
+        const list = document.getElementById('friendsList'); list.innerHTML = '';
+        if (friends.length === 0) {
+          list.innerHTML = `<div class="empty-state"><span class="empty-state-icon">👥</span>لا يوجد أصدقاء مضافون بعد.<br/>شارك الآيدي الخاص بك <strong>${me.friendCode}</strong> أو أرسل طلب إضافة من الأعلى!</div>`;
+        } else {
+          friends.forEach(f => {
+            const fRoom = RoomsModule.getActiveRoomByHost(f.email);
+            const badge = fRoom ? ` <span class="dm-room-mini-tag ${fRoom.isLocked ? 'locked' : ''}">${fRoom.isLocked ? '🔒' : '🎮'} غرفة</span>` : '';
+            const row = document.createElement('div'); row.className = 'friend-row';
+            row.innerHTML = `
+              <div class="friend-info">
+                <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
+                <div><div class="friend-name">${f.name}${badge}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
+              </div>
+              <div class="friend-actions">
+                <button type="button" class="mini-chip-btn primary" data-dm="${f.email}">دردشة</button>
+                <button type="button" class="mini-chip-btn danger" data-rm="${f.email}">إزالة</button>
+              </div>`;
+            row.querySelector('[data-dm]').addEventListener('click', () => { DirectChatModule.openChatWith(f.email); BottomNavModule.switchTab('chat'); });
+            row.querySelector('[data-rm]').addEventListener('click', () => removeFriend(f.email));
+            list.appendChild(row);
+          });
+        }
+
+        // الطلبات الصادرة
+        const outList = document.getElementById('outgoingRequestsList');
+        outList.innerHTML = '';
+        if (outgoing.length === 0) {
+          outList.innerHTML = `<div class="empty-state" style="padding:14px;">لا توجد طلبات معلّقة أرسلتها</div>`;
+        } else {
+          outgoing.forEach(r => {
+            const target = users.find(u => u.email === r.toEmail) || { name: r.toName || r.toEmail, email: r.toEmail, friendCode: r.toCode || '' };
+            const row = document.createElement('div'); row.className = 'friend-row';
+            row.innerHTML = `
+              <div class="friend-info">
+                <div class="player-avatar" style="background:${UtilsModule.avatarColor(target.email)}">${UtilsModule.renderAvatarInner(target)}</div>
+                <div><div class="friend-name">${target.name}</div><div class="friend-meta">بانتظار القبول...</div></div>
+              </div>
+              <button type="button" class="mini-chip-btn danger" data-can="${r.id}">إلغاء</button>`;
+            row.querySelector('[data-can]').addEventListener('click', () => respond(r.id, false));
+            outList.appendChild(row);
+          });
+        }
+      }
+
+      function init() {
+        document.getElementById('subTabFriendsBtn').addEventListener('click', () => switchSubTab('friends'));
+        document.getElementById('subTabRequestsBtn').addEventListener('click', () => switchSubTab('requests'));
+        document.getElementById('sendFriendReqForm').addEventListener('submit', e => {
+          e.preventDefault(); const inp = document.getElementById('friendLookupInput'); sendRequest(inp.value); inp.value = '';
+        });
+        document.getElementById('friendsCopyMyIdBtn').addEventListener('click', () => {
+          const me = AuthModule.getCurrentUser();
+          if (me && me.friendCode) UtilsModule.copyText(me.friendCode, 'تم نسخ الآيدي');
+        });
+        RealtimeBus.on(m => {
+          if (m.type === 'FRIENDS_UPDATED' || m.type === 'USERS_UPDATED' || m.type === 'ROOMS_UPDATED' || m.key === REQ_KEY) render();
+        });
+      }
+      return { init, render, getMyFriends, switchSubTab };
+    })();
+    /* -------------------- نهاية القسم 5: friends.js --------------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 6: الدردشة الخاصة المستقلة 1-on-1 (direct-chat.js)                   */
+    /* كل صديق له شات خاص مستقل تماماً بدون شات عام أو أسماء وهمية                */
+    /* -------------------------------------------------------------------------- */
+    const DirectChatModule = (function () {
+      const KEY = 'fikra_v2_dm_threads';
+      let activePeerEmail = null;
+
+      function safeId(s) { return String(s || '').toLowerCase().replace(/[.#$\[\]\/@]/g, '_'); }
+      function pairKey(a, b) { return [safeId(a), safeId(b)].sort().join('__'); }
+      function getAllThreads() { const s = UtilsModule.readStorage(KEY, {}); return s && typeof s === 'object' ? s : {}; }
+      function saveAllThreads(obj) { UtilsModule.writeStorage(KEY, obj); RealtimeBus.emit({ type: 'DM_UPDATED' }); }
+
+      function updateUnreadDot() {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const all = getAllThreads();
+        let anyUnread = false;
+        Object.values(all).forEach(msgs => {
+          if (Array.isArray(msgs) && msgs.some(m => m.to === me.email && !m.read)) anyUnread = true;
+        });
+        document.getElementById('chatUnreadDot').classList.toggle('hidden-view', !anyUnread);
+      }
+
+      function renderFriendsList() {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const listEl = document.getElementById('dmFriendsList');
+        const friends = FriendsModule.getMyFriends();
+        const all = getAllThreads();
+        listEl.innerHTML = '';
+
+        if (friends.length === 0) {
+          listEl.innerHTML = `<div class="empty-state"><span class="empty-state-icon">💬</span>لا توجد محادثات خاصة بعد.<br/>أضف أصدقاءك أولاً لتبدأ شات خاصاً مع كل صديق لحاله!</div>`;
+          updateUnreadDot(); return;
+        }
+        friends.forEach(f => {
+          const msgs = all[pairKey(me.email, f.email)] || [];
+          const last = msgs[msgs.length - 1];
+          const unreadCount = msgs.filter(m => m.to === me.email && !m.read).length;
+          const fRoom = RoomsModule.getActiveRoomByHost(f.email);
+          const roomBadgeHtml = fRoom
+            ? `<span class="dm-room-mini-tag ${fRoom.isLocked ? 'locked' : ''}">${fRoom.isLocked ? '🔒' : '🎮'} مسوي غرفة</span>`
+            : '';
+          const row = document.createElement('div');
+          row.className = 'friend-row clickable';
+          row.innerHTML = `
+            <div class="friend-info">
+              <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
+              <div style="min-width:0;">
+                <div class="friend-name" style="display:flex;align-items:center;flex-wrap:wrap;gap:4px;">${f.name}${roomBadgeHtml}</div>
+                <div class="friend-meta">${last ? last.text : (fRoom ? ('غرفة: ' + fRoom.name) : 'اضغط لبدء محادثة خاصة')}</div>
+              </div>
+            </div>
+            ${unreadCount ? `<span class="unread-pill">${unreadCount}</span>` : `<span style="font-size:11px;color:var(--text-muted);">${last ? last.time : ''}</span>`}`;
+          row.addEventListener('click', () => openChatWith(f.email));
+          listEl.appendChild(row);
+        });
+        updateUnreadDot();
+      }
+
+      function openChatWith(friendEmail) {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const friend = AuthModule.getUsers().find(u => u.email === friendEmail);
+        if (!friend) return;
+        activePeerEmail = friendEmail;
+        document.getElementById('dmListView').classList.add('hidden-view');
+        document.getElementById('dmThreadView').classList.remove('hidden-view');
+        document.getElementById('activeChatTitle').textContent = friend.name;
+        document.getElementById('activeChatSub').textContent = 'آيدي: ' + friend.friendCode;
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.watchDmThread(pairKey(me.email, friendEmail));
+        updateActiveRoomHeader();
+        // Mark incoming messages as read
+        const all = getAllThreads();
+        const pk = pairKey(me.email, friendEmail);
+        if (Array.isArray(all[pk])) {
+          let changed = false;
+          all[pk].forEach(m => { if (m.to === me.email && !m.read) { m.read = true; changed = true; } });
+          if (changed) saveAllThreads(all);
+        }
+        renderMessages(); updateUnreadDot();
+      }
+
+      function renderMessages() {
+        const me = AuthModule.getCurrentUser(); if (!me || !activePeerEmail) return;
+        const box = document.getElementById('dmMessagesBox'); box.innerHTML = '';
+        const msgs = getAllThreads()[pairKey(me.email, activePeerEmail)] || [];
+        if (msgs.length === 0) {
+          box.innerHTML = `<div class="empty-state" style="margin:auto;">ابدأ المحادثة الخاصة برسالة لطيفة 👋</div>`;
+          return;
+        }
+        msgs.forEach(m => {
+          const isSelf = m.from === me.email;
+          const div = document.createElement('div');
+          div.className = 'chat-msg' + (isSelf ? ' self' : '');
+          div.innerHTML = `${m.text}<span class="chat-msg-time">${m.time || ''}</span>`;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function updateActiveRoomHeader() {
+        const tag = document.getElementById('activeChatRoomTag');
+        const joinBtn = document.getElementById('activeChatJoinRoomBtn');
+        const privTag = document.getElementById('activeChatPrivateTag');
+        const banner = document.getElementById('dmFriendRoomBanner');
+        const bannerTxt = document.getElementById('dmFriendRoomText');
+        if (!activePeerEmail) {
+          tag.classList.add('hidden-view');
+          joinBtn.classList.add('hidden-view');
+          banner.classList.add('hidden-view');
+          privTag.classList.remove('hidden-view');
+          return;
+        }
+        const fRoom = RoomsModule.getActiveRoomByHost(activePeerEmail);
+        if (fRoom) {
+          tag.textContent = fRoom.isLocked ? '🔒 مسوي غرفة' : '🎮 مسوي غرفة';
+          tag.classList.toggle('locked', !!fRoom.isLocked);
+          tag.classList.remove('hidden-view');
+          joinBtn.classList.remove('hidden-view');
+          privTag.classList.add('hidden-view');
+          bannerTxt.textContent = (fRoom.isLocked ? '🔒 ' : '🎮 ') + 'غرفة "' + fRoom.name + '" (' + (fRoom.isLocked ? 'مقفلة برمز' : 'مفتوحة') + ') • ' + fRoom.players.length + ' لاعب';
+          banner.classList.remove('hidden-view');
+        } else {
+          tag.classList.add('hidden-view');
+          joinBtn.classList.add('hidden-view');
+          banner.classList.add('hidden-view');
+          privTag.classList.remove('hidden-view');
+        }
+      }
+
+      function sendMessage(text) {
+        const me = AuthModule.getCurrentUser(); if (!me || !activePeerEmail) return;
+        const all = getAllThreads();
+        const pk = pairKey(me.email, activePeerEmail);
+        if (!Array.isArray(all[pk])) all[pk] = [];
+        const msg = {
+          id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          from: me.email,
+          to: activePeerEmail,
+          text,
+          time: UtilsModule.timeNow(),
+          ts: Date.now(),
+          read: false
+        };
+        all[pk].push(msg);
+        UtilsModule.writeStorage(KEY, all);
+        renderMessages();
+        renderFriendsList();
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.pushDmMessage(pk, msg);
+        RealtimeBus.emit({ type: 'DM_UPDATED' });
+      }
+
+      function init() {
+        document.getElementById('backToDmListBtn').addEventListener('click', () => {
+          activePeerEmail = null;
+          document.getElementById('dmThreadView').classList.add('hidden-view');
+          document.getElementById('dmListView').classList.remove('hidden-view');
+          renderFriendsList();
+        });
+        document.getElementById('dmChatForm').addEventListener('submit', e => {
+          e.preventDefault(); const inp = document.getElementById('dmChatInput'); const t = inp.value.trim(); if (!t) return; inp.value = ''; sendMessage(t);
+        });
+        document.querySelectorAll('[data-dm-emoji]').forEach(b => b.addEventListener('click', () => sendMessage(b.dataset.dmEmoji)));
+        const joinFriendRoom = () => {
+          if (!activePeerEmail) return;
+          const fRoom = RoomsModule.getActiveRoomByHost(activePeerEmail);
+          if (!fRoom) { UtilsModule.showToast('الغرفة أُغلقت'); updateActiveRoomHeader(); return; }
+          const me = AuthModule.getCurrentUser();
+          if (me) RoomsModule.requestJoinRoom(me, fRoom.code);
+        };
+        document.getElementById('activeChatJoinRoomBtn').addEventListener('click', joinFriendRoom);
+        document.getElementById('dmBannerJoinBtn').addEventListener('click', joinFriendRoom);
+        RealtimeBus.on(m => {
+          if (m.type === 'DM_UPDATED' || m.key === KEY) {
+            if (activePeerEmail) renderMessages();
+            renderFriendsList();
+          }
+          if (m.type === 'ROOMS_UPDATED' || m.key === 'fikra_v2_rooms') {
+            if (activePeerEmail) updateActiveRoomHeader();
+            renderFriendsList();
+          }
+        });
+      }
+      return { init, renderFriendsList, openChatWith, updateUnreadDot, updateActiveRoomHeader };
+    })();
+    /* -------------------- نهاية القسم 6: direct-chat.js ----------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 7: الغرف ودعوة صديق محدد بطلب قبول/رفض (rooms.js)                   */
+    /* -------------------------------------------------------------------------- */
+    const RoomsModule = (function () {
+      const INV_KEY = 'fikra_v2_room_invites';
+      const ROOMS_KEY = 'fikra_v2_rooms';
+      let room = null, selfPlayer = null, onNetCb = null, pendingPinRoomCode = null, lockDraftLocked = false;
+
+      function getInvites() { const s = UtilsModule.readStorage(INV_KEY, []); return Array.isArray(s) ? s : []; }
+      function saveInvites(list) { UtilsModule.writeStorage(INV_KEY, list); RealtimeBus.emit({ type: 'INVITES_UPDATED' }); }
+
+      function getRooms() { const s = UtilsModule.readStorage(ROOMS_KEY, {}); return s && typeof s === 'object' ? s : {}; }
+      function saveRooms(map) { UtilsModule.writeStorage(ROOMS_KEY, map); RealtimeBus.emit({ type: 'ROOMS_UPDATED' }); }
+
+      function getActiveRoomByHost(email) {
+        if (!email) return null;
+        const map = getRooms();
+        const found = Object.values(map).filter(r => {
+          if (!r || r.closed || r.hostEmail !== email) return false;
+          const ps = Array.isArray(r.players) ? r.players : [];
+          return ps.some(p => p && p.id === r.hostEmail);
+        });
+        return found.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0] || null;
+      }
+
+      function persistCurrentRoom() {
+        if (!room || room.closed) return;
+        const map = getRooms();
+        map[room.code] = room;
+        UtilsModule.writeStorage(ROOMS_KEY, map);
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertRoom(room);
+        RealtimeBus.emit({ type: 'ROOMS_UPDATED' });
+      }
+
+      function isHost() {
+        const me = AuthModule.getCurrentUser();
+        return !!(room && me && room.hostEmail === me.email);
+      }
+
+      function renderIncomingInvites() {
+        const me = AuthModule.getCurrentUser(); if (!me) return;
+        const box = document.getElementById('globalRoomInvitesBox');
+        const pending = getInvites().filter(i => i.status === 'pending' && i.toEmail === me.email);
+        document.getElementById('roomsUnreadDot').classList.toggle('hidden-view', pending.length === 0);
+        box.innerHTML = '';
+        pending.forEach(inv => {
+          const card = document.createElement('div');
+          card.className = 'invite-alert-card';
+          card.innerHTML = `
+            <div>
+              <div style="font-size:14px;font-weight:700;">دعوة لغرفة: ${inv.roomName}</div>
+              <div style="font-size:12px;opacity:0.9;">من ${inv.fromName} • الرمز: ${inv.roomCode}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-success" data-acc-inv="${inv.id}">قبول ودخول</button>
+              <button type="button" class="btn-secondary" style="height:36px;" data-rej-inv="${inv.id}">رفض</button>
+            </div>`;
+          card.querySelector('[data-acc-inv]').addEventListener('click', async () => {
+            const list = getInvites().filter(x => x.id !== inv.id); saveInvites(list);
+            if (window.FirebaseSyncModule) window.FirebaseSyncModule.removeInvite(inv.id);
+            const joined = await joinRoom(me, inv.roomCode, inv.roomName, true);
+            if (joined) BottomNavModule.switchTab('rooms');
+            renderIncomingInvites();
+          });
+          card.querySelector('[data-rej-inv]').addEventListener('click', () => {
+            const list = getInvites().filter(x => x.id !== inv.id); saveInvites(list);
+            if (window.FirebaseSyncModule) window.FirebaseSyncModule.removeInvite(inv.id);
+            renderIncomingInvites();
+            UtilsModule.showToast('تم رفض الدعوة');
+          });
+          box.appendChild(card);
+        });
+      }
+
+      function renderLobbyFriendsRooms() {
+        const wrap = document.getElementById('activeRoomsPublicBox');
+        const list = document.getElementById('friendsActiveRoomsList');
+        if (!wrap || !list) return;
+        const friends = FriendsModule.getMyFriends();
+        const active = friends.map(f => ({ friend: f, r: getActiveRoomByHost(f.email) })).filter(x => x.r);
+        wrap.classList.toggle('hidden-view', active.length === 0);
+        list.innerHTML = '';
+        active.forEach(({ friend, r }) => {
+          const row = document.createElement('div');
+          row.className = 'friend-row';
+          row.innerHTML = `
+            <div class="friend-info">
+              <div class="player-avatar" style="background:${UtilsModule.avatarColor(friend.email)}">${UtilsModule.renderAvatarInner(friend)}</div>
+              <div>
+                <div class="friend-name">${r.name} ${r.isLocked ? '🔒' : '🔓'}</div>
+                <div class="friend-meta">المضيف: ${friend.name} • ${r.players.length} لاعب • الرمز: ${r.code}</div>
+              </div>
+            </div>
+            <button type="button" class="mini-chip-btn primary">دخول</button>`;
+          row.querySelector('button').addEventListener('click', () => {
+            const me = AuthModule.getCurrentUser();
+            if (me) requestJoinRoom(me, r.code);
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function createRoom(user, name, preselectGame = null) {
+        const code = String(Math.floor(1000 + Math.random() * 9000));
+        selfPlayer = { id: user.email, name: user.name, color: UtilsModule.avatarColor(user.email), score: 0, isHost: true };
+        room = {
+          code,
+          name: name || ('غرفة ' + user.name.split(' ')[0]),
+          hostEmail: user.email,
+          hostName: user.name,
+          isLocked: false,
+          pin: '',
+          selectedGame: preselectGame || null,
+          status: 'waiting',
+          players: [selfPlayer],
+          createdAt: Date.now()
+        };
+        persistCurrentRoom();
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.registerHostDisconnect(code);
+        showRoomUI();
+        renderLobbyFriendsRooms();
+        return room;
+      }
+
+      async function requestJoinRoom(user, rawCode) {
+        const code = UtilsModule.toEnglishDigits(rawCode || '').trim().toUpperCase();
+        if (code.length < 3) { UtilsModule.showToast('أدخل رمز غرفة صحيح'); return; }
+        let target = getRooms()[code];
+        if (!target && window.FirebaseSyncModule && window.FirebaseSyncModule.isConnected()) {
+          target = await window.FirebaseSyncModule.fetchRoomOnce(code);
+        }
+        if (!target || target.closed) {
+          UtilsModule.showToast('لا توجد غرفة نشطة بهذا الرمز: ' + code);
+          return;
+        }
+        if (target.isLocked && target.pin && target.hostEmail !== user.email && !target.players.some(p => p && p.id === user.email)) {
+          pendingPinRoomCode = code;
+          document.getElementById('joinPinRoomDesc').textContent = 'غرفة "' + target.name + '" مقفلة. أدخل رمز الدخول للانضمام:';
+          document.getElementById('joinPinInput').value = '';
+          document.getElementById('joinPinModal').classList.add('open');
+          return;
+        }
+        const joined = await joinRoom(user, code, target.name, false);
+        if (joined) BottomNavModule.switchTab('rooms');
+      }
+
+      async function joinRoom(user, rawCode, customName, bypassPin = false) {
+        const code = UtilsModule.toEnglishDigits(rawCode || '').trim().toUpperCase();
+        if (code.length < 3) { UtilsModule.showToast('أدخل رمز غرفة صحيح'); return null; }
+        const map = getRooms();
+        let target = map[code];
+        if (window.FirebaseSyncModule && window.FirebaseSyncModule.isConnected()) {
+          const live = await window.FirebaseSyncModule.fetchRoomOnce(code);
+          if (live) target = live;
+          else if (!target) {
+            UtilsModule.showToast('هذه الغرفة أُغلقت أو غير موجودة');
+            return null;
+          }
+        }
+        if (!target || target.closed) {
+          UtilsModule.showToast('لا توجد غرفة نشطة بهذا الرمز');
+          return null;
+        }
+        if (target.isLocked && !bypassPin && target.hostEmail !== user.email && !target.players.some(p => p && p.id === user.email)) {
+          requestJoinRoom(user, code);
+          return null;
+        }
+        selfPlayer = { id: user.email, name: user.name, color: UtilsModule.avatarColor(user.email), score: 0, isHost: target.hostEmail === user.email };
+        if (window.FirebaseSyncModule && window.FirebaseSyncModule.isConnected()) {
+          const updated = await window.FirebaseSyncModule.joinRoomPlayer(code, selfPlayer);
+          if (updated) target = updated;
+          else {
+            const existing = target.players.find(p => p && p.id === user.email);
+            if (existing) selfPlayer = existing; else target.players.push(selfPlayer);
+          }
+        } else {
+          const existing = target.players.find(p => p && p.id === user.email);
+          if (existing) selfPlayer = existing; else target.players.push(selfPlayer);
+        }
+        room = target;
+        map[code] = room;
+        UtilsModule.writeStorage(ROOMS_KEY, map);
+        RealtimeBus.emit({ type: 'ROOMS_UPDATED' });
+        showRoomUI();
+        if (room.status === 'playing' && room.selectedGame) enterGamePanel(room.selectedGame);
+        UtilsModule.showToast('دخلت الغرفة: ' + room.name + ' ✓');
+        return room;
+      }
+
+      function showRoomUI() {
+        document.getElementById('roomLobbyBox').classList.add('hidden-view');
+        document.getElementById('roomActiveBox').classList.remove('hidden-view');
+        document.getElementById('roomTitleLabel').textContent = room.name;
+        document.getElementById('activeRoomCode').textContent = room.code;
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.watchRoom(room.code);
+        updateLockBadgeUI();
+        renderPlayers();
+        showPickerUI();
+      }
+
+      function updateLockBadgeUI() {
+        if (!room) return;
+        const badge = document.getElementById('roomLockStatusBadge');
+        const btn = document.getElementById('roomLockSettingsBtn');
+        badge.textContent = room.isLocked ? '🔒 مقفلة برمز' : '🔓 مفتوحة';
+        badge.classList.toggle('locked', !!room.isLocked);
+        if (isHost()) {
+          btn.classList.remove('hidden-view');
+          btn.textContent = room.isLocked ? '🔓 فتح / الرمز' : '🔒 قفل برمز';
+        } else {
+          btn.classList.add('hidden-view');
+        }
+      }
+
+      function updateGamePickerUI() {
+        if (!room) return;
+        const count = room.players.length;
+        const ready = count >= 2;
+        const waitBanner = document.getElementById('roomWaitBanner');
+        const waitText = document.getElementById('roomWaitText');
+        const startBtn = document.getElementById('startSelectedGameBtn');
+        const drawCard = document.getElementById('selectDrawGameBtn');
+        const triviaCard = document.getElementById('selectTriviaGameBtn');
+        const drawBadge = document.getElementById('drawSelectBadge');
+        const triviaBadge = document.getElementById('triviaSelectBadge');
+
+        waitBanner.classList.toggle('ready', ready);
+        waitText.textContent = ready
+          ? 'الغرفة جاهزة (' + count + ' لاعبين) — اختر اللعبة ثم اضغط بدء اللعبة'
+          : 'بانتظار انضمام لاعب واحد على الأقل لبدء اللعبة (' + count + '/2)';
+
+        const sel = room.selectedGame;
+        drawCard.classList.toggle('selected', sel === 'draw');
+        triviaCard.classList.toggle('selected', sel === 'trivia');
+        drawBadge.textContent = sel === 'draw' ? '✓ مختارة' : 'اختيار';
+        triviaBadge.textContent = sel === 'trivia' ? '✓ مختارة' : 'اختيار';
+
+        if (!ready) {
+          startBtn.disabled = true;
+          startBtn.textContent = 'بانتظار انضمام لاعب آخر على الأقل...';
+        } else if (!sel) {
+          startBtn.disabled = true;
+          startBtn.textContent = 'اختر لعبة من الأعلى أولاً';
+        } else {
+          startBtn.disabled = false;
+          startBtn.textContent = sel === 'draw' ? 'بدء تحدي الرسم 🚀' : 'بدء تحدي الأسئلة 🚀';
+        }
+      }
+
+      function openInviteFriendModal() {
+        if (!room) return;
+        const me = AuthModule.getCurrentUser();
+        const list = document.getElementById('inviteFriendsPickerList');
+        const friends = FriendsModule.getMyFriends();
+        list.innerHTML = '';
+        if (friends.length === 0) {
+          list.innerHTML = `<div class="empty-state">لا يوجد أصدقاء بعد! أضف أصدقاءك أولاً من تبويب الأصدقاء لتتمكن من اختيار من تريد دعوته.</div>`;
+        } else {
+          friends.forEach(f => {
+            const alreadyIn = room.players.some(p => p.id === f.email);
+            const row = document.createElement('div'); row.className = 'friend-row';
+            row.innerHTML = `
+              <div class="friend-info">
+                <div class="player-avatar" style="background:${UtilsModule.avatarColor(f.email)}">${UtilsModule.renderAvatarInner(f)}</div>
+                <div><div class="friend-name">${f.name}</div><div class="friend-meta">آيدي: ${f.friendCode}</div></div>
+              </div>
+              <button type="button" class="mini-chip-btn ${alreadyIn ? '' : 'primary'}" ${alreadyIn ? 'disabled' : ''}>${alreadyIn ? 'داخل الغرفة' : 'دعوة'}</button>`;
+            if (!alreadyIn) {
+              row.querySelector('button').addEventListener('click', (e) => {
+                const newInv = { id: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 1000), fromEmail: me.email, fromName: me.name, toEmail: f.email, roomCode: room.code, roomName: room.name, status: 'pending', createdAt: Date.now() };
+                const invs = getInvites();
+                invs.push(newInv);
+                UtilsModule.writeStorage(INV_KEY, invs);
+                if (window.FirebaseSyncModule) window.FirebaseSyncModule.upsertInvite(newInv);
+                RealtimeBus.emit({ type: 'INVITES_UPDATED' });
+                e.currentTarget.textContent = 'تم الإرسال ✓';
+                e.currentTarget.disabled = true;
+                UtilsModule.showToast('أُرسل طلب دخول الغرفة إلى ' + f.name);
+              });
+            }
+            list.appendChild(row);
+          });
+        }
+        document.getElementById('inviteFriendModal').classList.add('open');
+      }
+
+      function showPickerUI() {
+        DrawGameModule.stop(); TriviaGameModule.stop();
+        document.getElementById('roomGamePicker').classList.remove('hidden-view');
+        document.getElementById('drawGamePanel').classList.add('hidden-view');
+        document.getElementById('triviaGamePanel').classList.add('hidden-view');
+        document.getElementById('switchGameTopBtn').classList.add('hidden-view');
+        updateGamePickerUI();
+      }
+
+      function backToPicker() {
+        if (room) { room.status = 'waiting'; persistCurrentRoom(); }
+        showPickerUI();
+      }
+
+      function selectGame(gameId) {
+        if (!room) {
+          const u = AuthModule.getCurrentUser();
+          if (!u) return;
+          createRoom(u, 'غرفة ' + u.name.split(' ')[0], gameId);
+          BottomNavModule.switchTab('rooms');
+          UtilsModule.showToast('تم إنشاء الغرفة — ادعُ صديقاً واحداً على الأقل ثم اضغط بدء اللعبة');
+          return;
+        }
+        room.selectedGame = gameId;
+        persistCurrentRoom();
+        updateGamePickerUI();
+        BottomNavModule.switchTab('rooms');
+      }
+
+      function enterGamePanel(gameId) {
+        DrawGameModule.stop(); TriviaGameModule.stop();
+        document.getElementById('roomGamePicker').classList.add('hidden-view');
+        document.getElementById('switchGameTopBtn').classList.remove('hidden-view');
+        if (gameId === 'draw') {
+          document.getElementById('drawGamePanel').classList.remove('hidden-view');
+          document.getElementById('triviaGamePanel').classList.add('hidden-view');
+          DrawGameModule.syncFromRoom(room);
+        } else if (gameId === 'trivia') {
+          document.getElementById('triviaGamePanel').classList.remove('hidden-view');
+          document.getElementById('drawGamePanel').classList.add('hidden-view');
+          TriviaGameModule.start();
+        }
+      }
+
+      function startSelectedGame() {
+        if (!room) return;
+        if (room.players.length < 2) {
+          UtilsModule.showToast('لازم يدخل لاعب واحد على الأقل معك قبل بدء اللعبة!');
+          return;
+        }
+        if (!room.selectedGame) {
+          UtilsModule.showToast('اختر لعبة أولاً');
+          return;
+        }
+        room.status = 'playing';
+        if (room.selectedGame === 'draw') {
+          room.drawState = DrawGameModule.createRoundState(room.players, 1, null);
+        }
+        persistCurrentRoom();
+        enterGamePanel(room.selectedGame);
+      }
+
+      function addScore(playerId, pts) {
+        if (!room) return;
+        const p = room.players.find(x => x.id === playerId);
+        if (p) {
+          p.score += pts;
+          if (selfPlayer && p.id === selfPlayer.id) {
+            const newTotal = AuthModule.addUserScore(selfPlayer.id, pts);
+            document.getElementById('statScore').textContent = String(newTotal);
+          }
+          persistCurrentRoom();
+          renderPlayers();
+        }
+      }
+
+      function renderPlayers() {
+        const list = document.getElementById('playersList'); if (!list || !room) return;
+        list.innerHTML = '';
+        room.players.slice().sort((a, b) => b.score - a.score).forEach((p, idx) => {
+          const hostTag = p.id === room.hostEmail ? ' <span style="font-size:10px;color:#3f63f6;">(المضيف)</span>' : '';
+          const row = document.createElement('div'); row.className = 'player-row';
+          row.innerHTML = `<div style="display:flex;align-items:center;gap:9px;"><div class="player-avatar" style="width:32px;height:32px;font-size:13px;background:${p.color}">${p.name.charAt(0)}</div><span style="font-size:13px;font-weight:600;">${idx === 0 && p.score > 0 ? '👑 ' : ''}${p.name}${hostTag}</span></div><span class="player-score">${p.score} ن</span>`;
+          list.appendChild(row);
+        });
+        document.getElementById('playersCountBadge').textContent = String(room.players.length);
+        updateGamePickerUI();
+      }
+
+      function leave(skipRemoteDelete = false) {
+        DrawGameModule.stop(); TriviaGameModule.stop();
+        const leavingRoom = room;
+        const leavingSelf = selfPlayer;
+        // Clear local references first so any immediate remote snapshot won't double-trigger
+        room = null; selfPlayer = null;
+        if (window.FirebaseSyncModule) window.FirebaseSyncModule.watchRoom(null);
+
+        if (skipRemoteDelete !== true && leavingRoom && leavingSelf) {
+          const map = getRooms();
+          const cur = map[leavingRoom.code] || leavingRoom;
+          const amHost = leavingRoom.hostEmail === leavingSelf.id || cur.hostEmail === leavingSelf.id;
+          if (amHost) {
+            // المضيف غادر -> تقفل الغرفة فوراً للجميع في المحلي و Firebase
+            delete map[leavingRoom.code];
+            UtilsModule.writeStorage(ROOMS_KEY, map);
+            if (window.FirebaseSyncModule) window.FirebaseSyncModule.removeRoom(leavingRoom.code);
+            RealtimeBus.emit({ type: 'ROOMS_UPDATED' });
+            UtilsModule.showToast('تم إغلاق الغرفة للجميع');
+          } else {
+            // الضيف غادر -> احذف اسمه فوراً عبر transaction في Firebase مباشرة!
+            const players = (Array.isArray(cur.players) ? cur.players : []).filter(p => p && p.id !== leavingSelf.id);
+            if (players.length === 0) {
+              delete map[leavingRoom.code];
+              UtilsModule.writeStorage(ROOMS_KEY, map);
+            } else {
+              cur.players = players;
+              map[leavingRoom.code] = cur;
+              UtilsModule.writeStorage(ROOMS_KEY, map);
+            }
+            if (window.FirebaseSyncModule) window.FirebaseSyncModule.leaveRoomPlayer(leavingRoom.code, leavingSelf.id);
+            RealtimeBus.emit({ type: 'ROOMS_UPDATED' });
+          }
+        }
+
+        document.getElementById('roomActiveBox').classList.add('hidden-view');
+        document.getElementById('roomLobbyBox').classList.remove('hidden-view');
+        renderLobbyFriendsRooms();
+      }
+
+      function openLockModal() {
+        if (!room || !isHost()) return;
+        lockDraftLocked = !!room.isLocked;
+        document.getElementById('roomPinValueInput').value = room.pin || '';
+        syncLockModalUI();
+        document.getElementById('roomLockModal').classList.add('open');
+      }
+      function syncLockModalUI() {
+        document.getElementById('lockModeOpenBtn').classList.toggle('active', !lockDraftLocked);
+        document.getElementById('lockModeLockedBtn').classList.toggle('active', lockDraftLocked);
+        document.getElementById('roomPinInputGroup').classList.toggle('hidden-view', !lockDraftLocked);
+      }
+
+      function init({ onNet }) {
+        onNetCb = onNet;
+        RealtimeBus.on(m => {
+          if (m.type === 'INVITES_UPDATED' || m.key === INV_KEY) renderIncomingInvites();
+          if (m.type === 'ROOMS_UPDATED' || m.key === ROOMS_KEY) {
+            renderLobbyFriendsRooms();
+            if (room) {
+              const latest = getRooms()[room.code];
+              const hostStillHere = latest && !latest.closed && Array.isArray(latest.players) && latest.players.some(p => p && p.id === latest.hostEmail);
+              if (!latest || !hostStillHere) {
+                // الغرفة أُغلقت أو غادر المضيف -> أخرج الجميع فوراً
+                leave(true);
+                UtilsModule.showToast('أغلق المضيف الغرفة');
+                return;
+              }
+              const prevStatus = room.status;
+              room = latest;
+              updateLockBadgeUI();
+              renderPlayers();
+              if (prevStatus === 'waiting' && room.status === 'playing' && room.selectedGame) {
+                enterGamePanel(room.selectedGame);
+              } else if (prevStatus === 'playing' && room.status === 'waiting') {
+                showPickerUI();
+              } else if (room.status === 'playing' && room.selectedGame === 'draw') {
+                DrawGameModule.syncFromRoom(room);
+              }
+            }
+          }
+          if (room && m.type === 'ROOM_CLOSED' && m.roomCode === room.code) {
+            leave(true);
+            UtilsModule.showToast('أغلق المضيف الغرفة');
+            return;
+          }
+          if (!room || !m.roomCode || m.roomCode !== room.code) return;
+          if (selfPlayer && m.fromId === selfPlayer.id) return;
+          if (onNetCb) onNetCb(m);
+        });
+
+        document.getElementById('createRoomBtn').addEventListener('click', () => {
+          const u = AuthModule.getCurrentUser();
+          if (u) {
+            const r = createRoom(u, document.getElementById('createRoomName').value.trim());
+            UtilsModule.showToast('تم إنشاء الغرفة برمز ' + r.code + ' — ادعُ صديقاً للبدء');
+          }
+        });
+        document.getElementById('joinRoomBtn').addEventListener('click', () => {
+          const u = AuthModule.getCurrentUser();
+          if (u) requestJoinRoom(u, document.getElementById('joinRoomCode').value);
+        });
+        document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+          if (room) UtilsModule.copyText(room.code, 'تم نسخ رمز الغرفة');
+        });
+        document.getElementById('openInviteFriendBtn').addEventListener('click', openInviteFriendModal);
+        document.getElementById('closeInviteModalBtn').addEventListener('click', () => document.getElementById('inviteFriendModal').classList.remove('open'));
+        document.getElementById('leaveRoomBtn').addEventListener('click', () => leave(false));
+        document.getElementById('switchGameTopBtn').addEventListener('click', backToPicker);
+        document.getElementById('selectDrawGameBtn').addEventListener('click', () => selectGame('draw'));
+        document.getElementById('selectTriviaGameBtn').addEventListener('click', () => selectGame('trivia'));
+        document.getElementById('startSelectedGameBtn').addEventListener('click', startSelectedGame);
+        document.getElementById('switchFromDrawBtn').addEventListener('click', backToPicker);
+        document.getElementById('switchFromTriviaBtn').addEventListener('click', backToPicker);
+
+        document.getElementById('roomLockSettingsBtn').addEventListener('click', openLockModal);
+        document.getElementById('lockModeOpenBtn').addEventListener('click', () => { lockDraftLocked = false; syncLockModalUI(); });
+        document.getElementById('lockModeLockedBtn').addEventListener('click', () => { lockDraftLocked = true; syncLockModalUI(); });
+        document.getElementById('closeRoomLockBtn').addEventListener('click', () => document.getElementById('roomLockModal').classList.remove('open'));
+        document.getElementById('saveRoomLockBtn').addEventListener('click', () => {
+          if (!room || !isHost()) return;
+          if (lockDraftLocked) {
+            const pin = document.getElementById('roomPinValueInput').value.trim();
+            if (pin.length < 2) { UtilsModule.showToast('أدخل رمز قفل من رقمين على الأقل'); return; }
+            room.isLocked = true; room.pin = pin;
+            UtilsModule.showToast('تم قفل الغرفة بالرمز ' + pin + ' 🔒');
+          } else {
+            room.isLocked = false; room.pin = '';
+            UtilsModule.showToast('الغرفة الآن مفتوحة لأصدقائك 🔓');
+          }
+          persistCurrentRoom();
+          updateLockBadgeUI();
+          document.getElementById('roomLockModal').classList.remove('open');
+        });
+
+        document.getElementById('cancelJoinPinBtn').addEventListener('click', () => {
+          pendingPinRoomCode = null;
+          document.getElementById('joinPinModal').classList.remove('open');
+        });
+        document.getElementById('joinPinForm').addEventListener('submit', e => {
+          e.preventDefault();
+          const u = AuthModule.getCurrentUser();
+          if (!u || !pendingPinRoomCode) return;
+          const target = getRooms()[pendingPinRoomCode];
+          const entered = document.getElementById('joinPinInput').value.trim();
+          if (!target) { UtilsModule.showToast('الغرفة غير موجودة'); document.getElementById('joinPinModal').classList.remove('open'); return; }
+          if (entered !== target.pin) { UtilsModule.showToast('رمز الدخول غير صحيح'); return; }
+          const code = pendingPinRoomCode; pendingPinRoomCode = null;
+          document.getElementById('joinPinModal').classList.remove('open');
+          joinRoom(u, code, target.name, true);
+          BottomNavModule.switchTab('rooms');
+        });
+      }
+
+      function updateRoomState(patchFn) {
+        if (!room) return;
+        patchFn(room);
+        persistCurrentRoom();
+      }
+      return {
+        init, launchGame: selectGame, selectGame, leave, addScore, updateRoomState,
+        renderIncomingInvites, renderLobbyFriendsRooms, getActiveRoomByHost,
+        requestJoinRoom, getRoom: () => room, getSelf: () => selfPlayer
+      };
+    })();
+    /* -------------------- نهاية القسم 7: rooms.js ----------------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 8: اللعبة الأولى — تحدي الرسم (game-draw.js)                         */
+    /* -------------------------------------------------------------------------- */
+    const DrawGameModule = (function () {
+      const WORDS = ['صاروخ', 'قهوة', 'قطة', 'شمس', 'سيارة', 'جمل', 'نخلة', 'بركان', 'كتاب', 'دراجة', 'تاج', 'قمر', 'سمكة', 'قلعة', 'مفتاح', 'بطيخ', 'طائرة', 'مظلة', 'ساعة', 'نظارة', 'بيت', 'شجرة', 'قلب', 'جبل'];
+      const COLORS = ['#111827', '#3f63f6', '#ef4444', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
+      let canvas, ctx, drawing = false, color = COLORS[0], size = 6, eraser = false;
+      let strokes = [], active = null, iv = null;
+      let currentState = null, lastRenderedPhaseKey = '', amDrawer = false;
+
+      function stop() { clearInterval(iv); iv = null; drawing = false; active = null; }
+
+      function pick3Words() {
+        return WORDS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+      }
+
+      function createRoundState(players, roundNum, prevDrawerId) {
+        const pool = players.length > 1 && prevDrawerId
+          ? players.filter(p => p.id !== prevDrawerId)
+          : players;
+        const chosen = pool[Math.floor(Math.random() * pool.length)] || players[0];
+        return {
+          round: roundNum || 1,
+          maxRounds: 3,
+          drawerId: chosen.id,
+          drawerName: chosen.name,
+          word: '',
+          wordChoices: pick3Words(),
+          phase: 'picking', // 'picking' | 'drawing' | 'result'
+          resultTitle: '',
+          resultSub: '',
+          roundEndsAt: 0,
+          strokes: []
+        };
+      }
+
+      function resizeCanvas() {
+        if (!canvas) return; const r = canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+      }
+
+      function redraw() {
+        if (!canvas || !ctx) return; const r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, r.width, r.height);
+        strokes.forEach(s => {
+          if (!s || !s.points || !s.points.length) return;
+          ctx.beginPath(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+          ctx.strokeStyle = s.eraser ? '#fff' : s.color; ctx.lineWidth = s.size;
+          s.points.forEach((p, i) => i ? ctx.lineTo(p.x * r.width, p.y * r.height) : ctx.moveTo(p.x * r.width, p.y * r.height));
+          ctx.stroke();
+        });
+      }
+
+      function pos(e) {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: Math.max(0, Math.min(1, (cx - r.left) / r.width)), y: Math.max(0, Math.min(1, (cy - r.top) / r.height)) };
+      }
+
+      function updateTimerTick() {
+        const pill = document.getElementById('drawTimerPill');
+        if (!currentState || currentState.phase !== 'drawing' || !currentState.roundEndsAt) {
+          pill.textContent = '⏱ 60'; pill.classList.remove('urgent'); return;
+        }
+        const left = Math.max(0, Math.ceil((currentState.roundEndsAt - Date.now()) / 1000));
+        pill.textContent = '⏱ ' + left;
+        pill.classList.toggle('urgent', left <= 12);
+        if (left <= 0 && amDrawer) {
+          finishRound('انتهى الوقت!', 'الكلمة كانت: ' + (currentState.word || '—'));
+        }
+      }
+
+      function finishRound(title, sub) {
+        clearInterval(iv);
+        RoomsModule.updateRoomState(rm => {
+          if (!rm.drawState) return;
+          rm.drawState.phase = 'result';
+          rm.drawState.resultTitle = title || 'انتهت الجولة!';
+          rm.drawState.resultSub = sub || ('الكلمة كانت: ' + (rm.drawState.word || '—'));
+        });
+      }
+
+      function syncFromRoom(room) {
+        if (!room || !room.drawState) return;
+        const me = AuthModule.getCurrentUser();
+        const ds = room.drawState;
+        currentState = ds;
+        amDrawer = !!(me && ds.drawerId === me.email);
+
+        // Sync strokes if provided on room state
+        if (Array.isArray(ds.strokes) && ds.strokes.length >= strokes.length) {
+          strokes = ds.strokes.slice();
+        } else if (Array.isArray(ds.strokes) && ds.strokes.length === 0 && ds.phase === 'picking') {
+          strokes = [];
+        }
+
+        document.getElementById('drawRoundLabel').textContent = 'الجولة ' + (ds.round || 1) + '/' + (ds.maxRounds || 3);
+
+        const roleBadge = document.getElementById('drawRoleBadge');
+        const wordDisp = document.getElementById('drawWordDisplay');
+        const pickerPanel = document.getElementById('wordPickerPanel');
+        const toolbar = document.getElementById('drawToolbar');
+        const specBanner = document.getElementById('drawSpectatorBanner');
+        const specText = document.getElementById('drawSpectatorText');
+        const stage = document.getElementById('drawCanvasStage');
+        const guessForm = document.getElementById('drawGuessForm');
+        const resultBanner = document.getElementById('drawResultBanner');
+
+        // Read-only vs drawable canvas
+        stage.classList.toggle('readonly', !amDrawer || ds.phase !== 'drawing');
+        // Drawing toolbar ONLY visible to the drawer during drawing phase
+        toolbar.classList.toggle('hidden-view', !amDrawer || ds.phase !== 'drawing');
+        // Guess input ONLY visible to non-drawers during drawing phase
+        guessForm.classList.toggle('hidden-view', amDrawer || ds.phase !== 'drawing');
+
+        const phaseKey = ds.round + '|' + ds.phase + '|' + ds.drawerId + '|' + (ds.word || '');
+        if (ds.phase === 'picking') {
+          clearInterval(iv);
+          resultBanner.classList.add('hidden-view');
+          if (amDrawer) {
+            roleBadge.textContent = 'دورك بالرسم 🎨';
+            wordDisp.textContent = 'اختر كلمة';
+            specBanner.classList.add('hidden-view');
+            pickerPanel.classList.remove('hidden-view');
+            if (phaseKey !== lastRenderedPhaseKey) {
+              const box = document.getElementById('wordChoices'); box.innerHTML = '';
+              (ds.wordChoices || pick3Words()).forEach(w => {
+                const b = document.createElement('button'); b.type = 'button'; b.className = 'word-choice-btn'; b.textContent = w;
+                b.addEventListener('click', () => {
+                  RoomsModule.updateRoomState(rm => {
+                    if (!rm.drawState) return;
+                    rm.drawState.word = w;
+                    rm.drawState.phase = 'drawing';
+                    rm.drawState.roundEndsAt = Date.now() + 60000;
+                    rm.drawState.strokes = [];
+                  });
+                });
+                box.appendChild(b);
+              });
+            }
+          } else {
+            roleBadge.textContent = 'مشاهد 👀';
+            wordDisp.textContent = '_ _ _ _';
+            pickerPanel.classList.add('hidden-view');
+            specText.textContent = '🎨 ' + (ds.drawerName || 'الرسّام') + ' يختار كلمة الآن...';
+            specBanner.classList.remove('hidden-view');
+          }
+        } else if (ds.phase === 'drawing') {
+          pickerPanel.classList.add('hidden-view');
+          resultBanner.classList.add('hidden-view');
+          if (amDrawer) {
+            roleBadge.textContent = 'أنت ترسم 🎨';
+            wordDisp.textContent = ds.word || '';
+            specBanner.classList.add('hidden-view');
+          } else {
+            roleBadge.textContent = 'خمّن الكلمة 👀';
+            wordDisp.textContent = ds.word ? ds.word.split('').map(() => '_').join(' ') : '_ _ _ _';
+            specText.textContent = '👀 تشاهد رسم ' + (ds.drawerName || 'الرسّام') + ' مباشر لحظة بلحظة';
+            specBanner.classList.remove('hidden-view');
+          }
+          clearInterval(iv);
+          updateTimerTick();
+          iv = setInterval(updateTimerTick, 1000);
+        } else if (ds.phase === 'result') {
+          clearInterval(iv);
+          pickerPanel.classList.add('hidden-view');
+          specBanner.classList.add('hidden-view');
+          roleBadge.textContent = 'انتهت الجولة';
+          wordDisp.textContent = ds.word || '—';
+          document.getElementById('drawResultTitle').textContent = ds.resultTitle || 'انتهت الجولة!';
+          document.getElementById('drawResultSub').textContent = ds.resultSub || ('الكلمة كانت: ' + (ds.word || '—'));
+          resultBanner.classList.remove('hidden-view');
+        }
+
+        lastRenderedPhaseKey = phaseKey;
+        resizeCanvas();
+      }
+
+      function emitStroke(type, stroke) {
+        const room = RoomsModule.getRoom(), self = RoomsModule.getSelf();
+        if (room && self) RealtimeBus.emit({ type, roomCode: room.code, fromId: self.id, stroke });
+      }
+
+      function saveStrokesSnapshot() {
+        RoomsModule.updateRoomState(rm => {
+          if (rm.drawState) rm.drawState.strokes = strokes.slice(-60);
+        });
+      }
+
+      function init() {
+        canvas = document.getElementById('drawCanvas'); ctx = canvas.getContext('2d');
+        const pal = document.getElementById('colorPalette');
+        COLORS.forEach((c, i) => {
+          const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'color-swatch' + (i === 0 ? ' active' : ''); sw.style.background = c;
+          sw.addEventListener('click', () => { eraser = false; document.getElementById('eraserBtn').classList.remove('active'); color = c; pal.querySelectorAll('.color-swatch').forEach(x => x.classList.remove('active')); sw.classList.add('active'); });
+          pal.appendChild(sw);
+        });
+        document.getElementById('brushSize').addEventListener('input', e => size = Number(e.target.value) || 6);
+        document.getElementById('eraserBtn').addEventListener('click', e => { eraser = !eraser; e.currentTarget.classList.toggle('active', eraser); });
+        document.getElementById('undoStrokeBtn').addEventListener('click', () => { if (!amDrawer) return; strokes.pop(); redraw(); emitStroke('DRAW_UNDO'); saveStrokesSnapshot(); });
+        document.getElementById('clearCanvasBtn').addEventListener('click', () => { if (!amDrawer) return; strokes = []; redraw(); emitStroke('DRAW_CLEAR'); saveStrokesSnapshot(); });
+        document.getElementById('nextRoundBtn').addEventListener('click', () => { if (!amDrawer) return; finishRound('تم إنهاء الجولة', 'الكلمة كانت: ' + ((currentState && currentState.word) || '—')); });
+        document.getElementById('playNextDrawBtn').addEventListener('click', () => {
+          const room = RoomsModule.getRoom(); if (!room) return;
+          const prevRound = (currentState && currentState.round) || 1;
+          const nextRound = prevRound >= 3 ? 1 : prevRound + 1;
+          const prevDrawerId = currentState ? currentState.drawerId : null;
+          strokes = [];
+          RoomsModule.updateRoomState(rm => {
+            rm.drawState = createRoundState(rm.players, nextRound, prevDrawerId);
+          });
+        });
+
+        // Drawing input strictly gated to amDrawer && phase === 'drawing'
+        let lastLiveEmit = 0;
+        function beginDraw(e) {
+          if (!amDrawer || !currentState || currentState.phase !== 'drawing') return;
+          drawing = true;
+          active = { id: 'st_' + Date.now(), color, size: eraser ? size * 2 : size, eraser, points: [pos(e)] };
+          strokes.push(active);
+          redraw();
+        }
+        function moveDraw(e) {
+          if (!drawing || !active || !amDrawer) return;
+          active.points.push(pos(e));
+          redraw();
+          // Stream live partial stroke every ~90ms so spectator watches in real time!
+          const now = Date.now();
+          if (now - lastLiveEmit > 90) {
+            lastLiveEmit = now;
+            emitStroke('DRAW_STROKE', active);
+          }
+        }
+        function endDraw() {
+          if (!drawing || !active) return;
+          drawing = false;
+          emitStroke('DRAW_STROKE', active);
+          saveStrokesSnapshot();
+          active = null;
+        }
+
+        canvas.addEventListener('mousedown', beginDraw);
+        canvas.addEventListener('mousemove', moveDraw);
+        window.addEventListener('mouseup', endDraw);
+        canvas.addEventListener('touchstart', e => { if (!amDrawer || !currentState || currentState.phase !== 'drawing') return; e.preventDefault(); beginDraw(e); }, { passive: false });
+        canvas.addEventListener('touchmove', e => { if (!drawing || !amDrawer) return; e.preventDefault(); moveDraw(e); }, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        document.getElementById('drawGuessForm').addEventListener('submit', e => {
+          e.preventDefault(); const inp = document.getElementById('drawGuessInput'); const t = inp.value.trim(); if (!t) return; inp.value = '';
+          if (amDrawer || !currentState || currentState.phase !== 'drawing') return;
+          if (currentState.word && UtilsModule.normalizeArabic(t) === UtilsModule.normalizeArabic(currentState.word)) {
+            const self = RoomsModule.getSelf();
+            if (self) RoomsModule.addScore(self.id, 80);
+            if (currentState.drawerId) RoomsModule.addScore(currentState.drawerId, 40);
+            UtilsModule.showToast('🎉 إجابة صحيحة! +80 نقطة');
+            finishRound('🎉 ' + (self ? self.name : 'لاعب') + ' خمّن الكلمة!', 'الكلمة كانت: ' + currentState.word + ' (+80 للمخمّن • +40 للرسّام)');
+          } else {
+            UtilsModule.showToast('تخمين غير صحيح: ' + t);
+          }
+        });
+      }
+
+      function handleNet(m) {
+        if (m.type === 'DRAW_STROKE' && m.stroke) {
+          if (m.stroke.id) {
+            const idx = strokes.findIndex(s => s && s.id === m.stroke.id);
+            if (idx !== -1) strokes[idx] = m.stroke;
+            else strokes.push(m.stroke);
+          } else {
+            strokes.push(m.stroke);
+          }
+          redraw();
+        }
+        if (m.type === 'DRAW_CLEAR') { strokes = []; redraw(); }
+        if (m.type === 'DRAW_UNDO') { strokes.pop(); redraw(); }
+      }
+
+      return { init, createRoundState, syncFromRoom, stop, resizeCanvas, handleNet };
+    })();
+    /* -------------------- نهاية القسم 8: game-draw.js ------------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 9: اللعبة الثانية — تحدي الأسئلة (game-trivia.js)                    */
+    /* -------------------------------------------------------------------------- */
+    const TriviaGameModule = (function () {
+      const QS = [
+        { q: 'ما هو الكوكب الأقرب إلى الشمس؟', opts: ['عطارد', 'الزهرة', 'المريخ', 'الأرض'], a: 0 },
+        { q: 'كم عدد ألوان قوس قزح؟', opts: ['5', '6', '7', '8'], a: 2 },
+        { q: 'ما أكبر قارة في العالم؟', opts: ['أفريقيا', 'آسيا', 'أوروبا', 'أستراليا'], a: 1 },
+        { q: 'ما أسرع حيوان بري؟', opts: ['الأسد', 'الفهد', 'الحصان', 'الذئب'], a: 1 },
+        { q: 'أين يقع برج خليفة؟', opts: ['الرياض', 'دبي', 'الدوحة', 'الكويت'], a: 1 }
+      ];
+      let idx = 0, t = 15, iv = null, scoreCount = 0, locked = false;
+      function stop() { clearInterval(iv); }
+      function render() {
+        stop(); locked = false; const item = QS[idx];
+        document.getElementById('triviaProgressLabel').textContent = (idx + 1) + ' / ' + QS.length;
+        document.getElementById('triviaQuestion').textContent = item.q;
+        document.getElementById('triviaBox').classList.remove('hidden-view');
+        document.getElementById('triviaEndBanner').classList.add('hidden-view');
+        const box = document.getElementById('triviaOptions'); box.innerHTML = '';
+        item.opts.forEach((o, i) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'trivia-opt-btn'; b.textContent = o;
+          b.addEventListener('click', () => {
+            if (locked) return; locked = true; stop();
+            box.querySelectorAll('.trivia-opt-btn').forEach((x, j) => { if (j === item.a) x.classList.add('correct'); });
+            if (i === item.a) { scoreCount++; const self = RoomsModule.getSelf(); if (self) RoomsModule.addScore(self.id, 60); }
+            else b.classList.add('wrong');
+            setTimeout(() => { idx++; if (idx >= QS.length) { document.getElementById('triviaBox').classList.add('hidden-view'); document.getElementById('triviaEndBanner').classList.remove('hidden-view'); document.getElementById('triviaEndSub').textContent = 'أجبت على ' + scoreCount + ' من ' + QS.length; } else render(); }, 1050);
+          });
+          box.appendChild(b);
+        });
+        t = 15; const pill = document.getElementById('triviaTimerPill'); pill.textContent = '⏱ ' + t;
+        iv = setInterval(() => { t--; pill.textContent = '⏱ ' + t; if (t <= 0) { stop(); idx++; if (idx >= QS.length) { document.getElementById('triviaBox').classList.add('hidden-view'); document.getElementById('triviaEndBanner').classList.remove('hidden-view'); } else render(); } }, 1000);
+      }
+      function init() { document.getElementById('restartTriviaBtn').addEventListener('click', () => { idx = 0; scoreCount = 0; render(); }); }
+      return { init, start: () => { idx = 0; scoreCount = 0; render(); }, stop };
+    })();
+    /* -------------------- نهاية القسم 9: game-trivia.js ----------------------- */
+
+
+    /* -------------------------------------------------------------------------- */
+    /* القسم 10: مهيّئ التطبيق الرئيسي (app.js)                                   */
+    /* -------------------------------------------------------------------------- */
+    (function AppMain() {
+      FirebaseSyncModule.init();
+      BottomNavModule.init();
+      FriendsModule.init();
+      DirectChatModule.init();
+      DrawGameModule.init();
+      TriviaGameModule.init();
+      RoomsModule.init({ onNet: m => DrawGameModule.handleNet(m) });
+
+      document.querySelectorAll('[data-launch-game]').forEach(card => {
+        card.addEventListener('click', () => {
+          const g = card.dataset.launchGame;
+          if (g === 'soon') { UtilsModule.showToast('هذه اللعبة ستتوفر قريباً في فكرة 🚀'); return; }
+          RoomsModule.launchGame(g);
+        });
+      });
+
+      function renderProfile(user) {
+        if (!user) return;
+        document.getElementById('topbarUserName').textContent = user.name.split(' ')[0];
+        const avEl = document.getElementById('profileAvatarChar');
+        if (user.avatarUrl) avEl.innerHTML = `<img src="${user.avatarUrl}" alt="" />`;
+        else avEl.textContent = user.name.charAt(0);
+        document.getElementById('profileNameVal').textContent = user.name;
+        document.getElementById('editProfileNameInput').value = user.name;
+        document.getElementById('profileEmailVal').textContent = user.email;
+        document.getElementById('profileFriendCode').textContent = user.friendCode || '—';
+        document.getElementById('statScore').textContent = String(Number(user.score) || 0);
+        const localFace = AuthModule.isLocalFaceEnrolled(user.email);
+        document.getElementById('statFaceState').textContent = localFace ? 'مفعّل بجهازك' : 'غير مفعّل';
+        document.getElementById('profileFaceIdBtn').textContent = localFace ? 'تعطيل Face ID على هذا الجهاز' : 'تفعيل Face ID على هذا الجهاز';
+      }
+
+      // Edit Profile Name
+      document.getElementById('saveProfileNameBtn').addEventListener('click', () => {
+        const val = document.getElementById('editProfileNameInput').value.trim();
+        if (val.length < 2) { UtilsModule.showToast('اكتب اسماً من حرفين على الأقل'); return; }
+        const u = AuthModule.updateProfileInfo({ name: val });
+        if (u) {
+          renderProfile(u);
+          FriendsModule.render();
+          DirectChatModule.renderFriendsList();
+          UtilsModule.showToast('تم تحديث اسمك بنجاح ✓');
+        }
+      });
+
+      // Avatar Crop / Zoom / Drag Editor
+      (function initAvatarCrop() {
+        const fileInp = document.getElementById('profileAvatarFileInput');
+        const modal = document.getElementById('avatarCropModal');
+        const canvas = document.getElementById('avatarCropCanvas');
+        const ctx = canvas.getContext('2d');
+        const zoomInp = document.getElementById('cropZoomRange');
+        const wrap = document.getElementById('cropPreviewWrap');
+        let img = null, scale = 1, ox = 0, oy = 0, dragging = false, sx = 0, sy = 0;
+
+        function drawCrop() {
+          if (!img) return;
+          const W = canvas.width, H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+          const base = Math.max(W / img.width, H / img.height);
+          const dw = img.width * base * scale;
+          const dh = img.height * base * scale;
+          ctx.drawImage(img, (W - dw) / 2 + ox, (H - dh) / 2 + oy, dw, dh);
+        }
+
+        function triggerPick() { fileInp.value = ''; fileInp.click(); }
+        document.getElementById('profileAvatarWrap').addEventListener('click', triggerPick);
+        document.getElementById('changeAvatarBtn').addEventListener('click', triggerPick);
+
+        fileInp.addEventListener('change', e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            const image = new Image();
+            image.onload = () => {
+              img = image; scale = 1; ox = 0; oy = 0; zoomInp.value = '1';
+              modal.classList.add('open');
+              drawCrop();
+            };
+            image.src = ev.target.result;
+          };
+          reader.readAsDataURL(f);
+        });
+
+        zoomInp.addEventListener('input', () => { scale = Number(zoomInp.value) || 1; drawCrop(); });
+        const startDrag = (cx, cy) => { dragging = true; sx = cx - ox; sy = cy - oy; };
+        const moveDrag = (cx, cy) => { if (!dragging) return; ox = cx - sx; oy = cy - sy; drawCrop(); };
+        const endDrag = () => { dragging = false; };
+
+        wrap.addEventListener('mousedown', e => startDrag(e.clientX, e.clientY));
+        window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+        window.addEventListener('mouseup', endDrag);
+        wrap.addEventListener('touchstart', e => { if (e.touches[0]) startDrag(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+        wrap.addEventListener('touchmove', e => { if (dragging && e.touches[0]) { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+        window.addEventListener('touchend', endDrag);
+
+        document.getElementById('cancelAvatarCropBtn').addEventListener('click', () => modal.classList.remove('open'));
+        document.getElementById('removeAvatarBtn').addEventListener('click', () => {
+          const u = AuthModule.updateProfileInfo({ avatarUrl: '' });
+          if (u) { renderProfile(u); FriendsModule.render(); DirectChatModule.renderFriendsList(); }
+          modal.classList.remove('open');
+          UtilsModule.showToast('تمت إزالة الصورة');
+        });
+        document.getElementById('saveAvatarCropBtn').addEventListener('click', () => {
+          if (!img) return;
+          const out = document.createElement('canvas');
+          out.width = 160; out.height = 160;
+          out.getContext('2d').drawImage(canvas, 0, 0, 160, 160);
+          const dataUrl = out.toDataURL('image/jpeg', 0.78);
+          const u = AuthModule.updateProfileInfo({ avatarUrl: dataUrl });
+          if (u) { renderProfile(u); FriendsModule.render(); DirectChatModule.renderFriendsList(); }
+          modal.classList.remove('open');
+          UtilsModule.showToast('تم حفظ صورة حسابك بنجاح ✓');
+        });
+      })();
+
+      document.getElementById('copyFriendCodeBtn').addEventListener('click', () => UtilsModule.copyText(document.getElementById('profileFriendCode').textContent, 'تم نسخ رمز الصديق'));
+      document.getElementById('profileFaceIdBtn').addEventListener('click', () => AuthModule.toggleFaceIdForCurrent(renderProfile));
+      document.getElementById('profileLogoutBtn').addEventListener('click', () => AuthModule.logout());
+
+      AuthModule.init({
+        onLogin: user => {
+          renderProfile(user);
+          FriendsModule.render();
+          DirectChatModule.renderFriendsList();
+          RoomsModule.renderIncomingInvites();
+          RoomsModule.renderLobbyFriendsRooms();
+          BottomNavModule.switchTab('games');
+          setTimeout(BottomNavModule.refreshWave, 80);
+        },
+        onLogout: () => RoomsModule.leave()
+      });
+    })();
+    /* -------------------- نهاية القسم 10: app.js ------------------------------ */
+  </script>
+</body>
+</html>
