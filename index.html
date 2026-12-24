@@ -562,6 +562,12 @@
     .crop-preview-wrap:active { cursor: grabbing; }
     .crop-preview-wrap canvas { width: 100%; height: 100%; display: block; }
     .edit-name-row { display: flex; gap: 6px; margin-top: 8px; }
+    html, body, button, a, input, textarea, select { touch-action: manipulation; }
+    @media (max-width: 768px) {
+      input, textarea, select, .chat-input, .input-box input {
+        font-size: 16px !important;
+      }
+    }
     /* -------------------- نهاية القسم 6: rooms-games.css ----------------------- */
   </style>
 </head>
@@ -814,23 +820,23 @@
         </div>
 
         <div id="roomActiveBox" class="hidden-view">
-          <div class="card" style="margin-bottom:12px;padding:14px 16px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <div>
-                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <div style="font-size:15.5px;font-weight:700;" id="roomTitleLabel">غرفة اللعب</div>
+          <div class="card" style="margin-bottom:12px;padding:16px;text-align:center;">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">
+                  <div style="font-size:16px;font-weight:700;" id="roomTitleLabel">غرفة اللعب</div>
                   <span class="room-lock-pill" id="roomLockStatusBadge">🔓 مفتوحة</span>
                 </div>
-                <div class="room-code-box" style="margin-top:6px;">
+                <div class="room-code-box" style="justify-content:center;">
                   <span style="font-size:11.5px;color:var(--text-muted);">رمز الغرفة:</span>
                   <span class="room-code-val" id="activeRoomCode">0000</span>
                   <button type="button" class="link-btn" id="copyRoomCodeBtn">نسخ</button>
                 </div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn-secondary hidden-view" id="switchGameTopBtn" style="height:38px;">تغيير اللعبة</button>
-                <button type="button" class="btn-secondary hidden-view" id="roomLockSettingsBtn" style="height:38px;padding:0 11px;font-size:12px;">🔒 القفل</button>
-                <button type="button" class="btn-primary" id="openInviteFriendBtn" style="width:auto;height:38px;padding:0 13px;font-size:12.5px;">دعوة صديق</button>
+                <button type="button" class="btn-secondary hidden-view" id="roomLockSettingsBtn" style="height:38px;padding:0 12px;font-size:12px;">🔒 القفل</button>
+                <button type="button" class="btn-primary" id="openInviteFriendBtn" style="width:auto;height:38px;padding:0 14px;font-size:12.5px;">دعوة صديق</button>
                 <button type="button" class="btn-danger-soft" id="leaveRoomBtn">مغادرة</button>
               </div>
             </div>
@@ -997,8 +1003,8 @@
           </div>
           <div class="my-id-strip" style="margin-bottom:10px;">
             <div>
-              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">حالة الاتصال الأونلاين</div>
-              <div style="font-size:13px;font-weight:700;" id="firebaseStatusText">🟠 جارٍ الاتصال أونلاين...</div>
+              <div style="font-size:11px;color:var(--text-muted);font-weight:600;">حالة الاتصال</div>
+              <div style="font-size:13px;font-weight:700;" id="firebaseStatusText">🔴 غير متصل</div>
             </div>
           </div>
           <button type="button" class="btn-secondary" id="profileFaceIdBtn" style="width:100%;margin-bottom:10px;">تفعيل Face ID لحسابي</button>
@@ -1429,10 +1435,10 @@
         db.ref('.info/connected').on('value', snap => {
           connected = !!snap.val();
           if (connected) {
-            setStatusUI('🟢 متصل أونلاين', '#047857');
+            setStatusUI('🟢 متصل', '#047857');
             syncLocalSeedToCloud();
           } else {
-            setStatusUI('🟠 جارٍ الاتصال أونلاين...', '#b45309');
+            setStatusUI('🔴 غير متصل', '#b45309');
           }
         });
         Object.keys(KEY_MAP).forEach(localKey => {
@@ -1445,10 +1451,10 @@
 
       async function connect(cfg) {
         if (!cfg || !cfg.databaseURL) {
-          setStatusUI('🟡 وضع محلي', '#6b7280');
+          setStatusUI('🔴 غير متصل', '#6b7280');
           return false;
         }
-        setStatusUI('🟠 جارٍ الاتصال أونلاين...', '#b45309');
+        setStatusUI('🔴 غير متصل', '#b45309');
         try {
           await ensureSdk();
           if (!window.firebase.apps.length) window.firebase.initializeApp(cfg);
@@ -1456,7 +1462,7 @@
           attachListeners();
           return true;
         } catch (e) {
-          setStatusUI('🔴 تعذّر الاتصال أونلاين', '#b91c1c');
+          setStatusUI('🔴 غير متصل', '#b91c1c');
           return false;
         }
       }
@@ -1584,6 +1590,15 @@
         } catch (e) {}
       }
 
+      function markDmMessagesRead(pk, msgIds) {
+        if (!db || !pk || !Array.isArray(msgIds) || !msgIds.length) return;
+        try {
+          const updates = {};
+          msgIds.forEach(id => { if (id) updates[id + '/read'] = true; });
+          db.ref(ROOT + '/dmThreads/' + safeKey(pk)).update(updates);
+        } catch (e) {}
+      }
+
       function registerHostDisconnect(roomCode) {
         if (!db || !roomCode) return;
         try {
@@ -1660,12 +1675,12 @@
       function init() {
         const cfg = getActiveConfig();
         if (cfg) connect(cfg);
-        else setStatusUI('🟡 وضع محلي', '#6b7280');
+        else setStatusUI('🔴 غير متصل', '#6b7280');
       }
 
       return {
         init, connect, pushKey, upsertUser, upsertFriendRequest, removeFriendRequest,
-        upsertRoom, fetchRoomOnce, joinRoomPlayer, leaveRoomPlayer, upsertInvite, removeInvite, removeRoom, registerHostDisconnect, pushDmMessage, watchDmThread, watchRoom, pushRoomEvent, safeKey,
+        upsertRoom, fetchRoomOnce, joinRoomPlayer, leaveRoomPlayer, upsertInvite, removeInvite, removeRoom, registerHostDisconnect, pushDmMessage, markDmMessagesRead, watchDmThread, watchRoom, pushRoomEvent, safeKey,
         isApplyingRemote: () => applyingRemote,
         isConnected: () => connected
       };
@@ -2235,12 +2250,35 @@
       function getAllThreads() { const s = UtilsModule.readStorage(KEY, {}); return s && typeof s === 'object' ? s : {}; }
       function saveAllThreads(obj) { UtilsModule.writeStorage(KEY, obj); RealtimeBus.emit({ type: 'DM_UPDATED' }); }
 
+      const READ_IDS_KEY = 'fikra_v2_read_ids';
+      function getReadSet() {
+        const arr = UtilsModule.readStorage(READ_IDS_KEY, []);
+        return new Set(Array.isArray(arr) ? arr : []);
+      }
+      function addReadIds(ids) {
+        if (!ids || !ids.length) return;
+        const set = getReadSet();
+        ids.forEach(id => { if (id) set.add(id); });
+        UtilsModule.writeStorage(READ_IDS_KEY, Array.from(set).slice(-500));
+      }
+      function isMsgUnreadForMe(m, meEmail, readSet) {
+        if (!m || !meEmail) return false;
+        const to = String(m.to || '').toLowerCase();
+        if (to !== meEmail.toLowerCase()) return false;
+        if (m.read === true) return false;
+        if (m.id && readSet.has(m.id)) return false;
+        return true;
+      }
+
       function updateUnreadDot() {
         const me = AuthModule.getCurrentUser(); if (!me) return;
         const all = getAllThreads();
+        const readSet = getReadSet();
+        const friends = FriendsModule.getMyFriends();
         let anyUnread = false;
-        Object.values(all).forEach(msgs => {
-          if (Array.isArray(msgs) && msgs.some(m => m.to === me.email && !m.read)) anyUnread = true;
+        friends.forEach(f => {
+          const msgs = all[pairKey(me.email, f.email)] || [];
+          if (Array.isArray(msgs) && msgs.some(m => isMsgUnreadForMe(m, me.email, readSet))) anyUnread = true;
         });
         document.getElementById('chatUnreadDot').classList.toggle('hidden-view', !anyUnread);
       }
@@ -2259,7 +2297,8 @@
         friends.forEach(f => {
           const msgs = all[pairKey(me.email, f.email)] || [];
           const last = msgs[msgs.length - 1];
-          const unreadCount = msgs.filter(m => m.to === me.email && !m.read).length;
+          const readSet = getReadSet();
+          const unreadCount = msgs.filter(m => isMsgUnreadForMe(m, me.email, readSet)).length;
           const fRoom = RoomsModule.getActiveRoomByHost(f.email);
           const roomBadgeHtml = fRoom
             ? `<span class="dm-room-mini-tag ${fRoom.isLocked ? 'locked' : ''}">${fRoom.isLocked ? '🔒' : '🎮'} مسوي غرفة</span>`
@@ -2292,15 +2331,31 @@
         document.getElementById('activeChatSub').textContent = 'آيدي: ' + friend.friendCode;
         if (window.FirebaseSyncModule) window.FirebaseSyncModule.watchDmThread(pairKey(me.email, friendEmail));
         updateActiveRoomHeader();
-        // Mark incoming messages as read
-        const all = getAllThreads();
-        const pk = pairKey(me.email, friendEmail);
-        if (Array.isArray(all[pk])) {
-          let changed = false;
-          all[pk].forEach(m => { if (m.to === me.email && !m.read) { m.read = true; changed = true; } });
-          if (changed) saveAllThreads(all);
-        }
+        markActiveThreadRead();
         renderMessages(); updateUnreadDot();
+      }
+
+      function markActiveThreadRead() {
+        const me = AuthModule.getCurrentUser();
+        if (!me || !activePeerEmail) return;
+        const all = getAllThreads();
+        const pk = pairKey(me.email, activePeerEmail);
+        const list = all[pk];
+        if (!Array.isArray(list)) return;
+        const readSet = getReadSet();
+        const unreadIds = [];
+        list.forEach(m => {
+          if (isMsgUnreadForMe(m, me.email, readSet)) {
+            m.read = true;
+            if (m.id) unreadIds.push(m.id);
+          }
+        });
+        if (unreadIds.length) {
+          addReadIds(unreadIds);
+          UtilsModule.writeStorage(KEY, all);
+          if (window.FirebaseSyncModule) window.FirebaseSyncModule.markDmMessagesRead(pk, unreadIds);
+          updateUnreadDot();
+        }
       }
 
       function renderMessages() {
@@ -2395,7 +2450,8 @@
         document.getElementById('dmBannerJoinBtn').addEventListener('click', joinFriendRoom);
         RealtimeBus.on(m => {
           if (m.type === 'DM_UPDATED' || m.key === KEY) {
-            if (activePeerEmail) renderMessages();
+            const chatOpen = !document.getElementById('dmThreadView').classList.contains('hidden-view');
+            if (activePeerEmail && chatOpen) { markActiveThreadRead(); renderMessages(); }
             renderFriendsList();
           }
           if (m.type === 'ROOMS_UPDATED' || m.key === 'fikra_v2_rooms') {
@@ -3311,7 +3367,7 @@
         document.getElementById('profileFriendCode').textContent = user.friendCode || '—';
         document.getElementById('statScore').textContent = String(Number(user.score) || 0);
         const localFace = AuthModule.isLocalFaceEnrolled(user.email);
-        document.getElementById('statFaceState').textContent = localFace ? 'مفعّل بجهازك' : 'غير مفعّل';
+        document.getElementById('statFaceState').textContent = localFace ? 'مفعّل' : 'غير مفعّل';
         document.getElementById('profileFaceIdBtn').textContent = localFace ? 'تعطيل Face ID على هذا الجهاز' : 'تفعيل Face ID على هذا الجهاز';
       }
 
@@ -3403,6 +3459,25 @@
       document.getElementById('copyFriendCodeBtn').addEventListener('click', () => UtilsModule.copyText(document.getElementById('profileFriendCode').textContent, 'تم نسخ رمز الصديق'));
       document.getElementById('profileFaceIdBtn').addEventListener('click', () => AuthModule.toggleFaceIdForCurrent(renderProfile));
       document.getElementById('profileLogoutBtn').addEventListener('click', () => AuthModule.logout());
+
+      // منع الزوم نهائياً على iOS Safari وإبقاء الشاشة بمقاسها الطبيعي دائماً
+      (function initPinchLock() {
+        const block = e => e.preventDefault();
+        document.addEventListener('gesturestart', block, { passive: false });
+        document.addEventListener('gesturechange', block, { passive: false });
+        document.addEventListener('gestureend', block, { passive: false });
+        document.addEventListener('touchmove', e => {
+          if (e.touches && e.touches.length > 1) e.preventDefault();
+        }, { passive: false });
+        let lastTap = 0;
+        document.addEventListener('touchend', e => {
+          const now = Date.now();
+          if (now - lastTap < 280 && e.target && e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+          }
+          lastTap = now;
+        }, { passive: false });
+      })();
 
       AuthModule.init({
         onLogin: user => {
