@@ -15,6 +15,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    /* ====================================================================== */
+    /* فهرس ملفات الألعاب الـ 8 (اسم الملف + بادئة CSS الخاصة بكل لعبة)      */
+    /* 1. تحدي الرسم     -> games/game-draw.js      | .draw- / .word- / .color- */
+    /* 2. تحدي الأسئلة   -> games/game-trivia.js    | .trivia-               */
+    /* 3. سباق الكلمات   -> games/game-words.js     | .words-                */
+    /* 4. تحدي الذاكرة   -> games/game-memory.js    | .memory-               */
+    /* 5. إكس أو المطوّر -> games/game-xo.js        | .xo-                   */
+    /* 6. برا السالفة    -> games/game-spy.js       | .spy-                  */
+    /* 7. أسرع ردة فعل   -> games/game-reaction.js  | .reaction-             */
+    /* 8. الحساب السريع  -> games/game-math.js      | .math-                 */
+    /* ====================================================================== */
     /* -------------------------------------------------------------------------- */
     /* القسم 1: المتغيرات والتصميم العام (base-styles.css)                        */
     /* -------------------------------------------------------------------------- */
@@ -275,6 +286,18 @@
       background: #f0f4ff; border: 1px dashed #93b4ff; border-radius: 12px; padding: 10px 12px; margin-bottom: 14px;
       font-size: 12.5px; color: #1e3a8a; display: flex; align-items: center; justify-content: space-between;
     }
+    .email-warn-box {
+      background: #fff8eb; border: 1.5px solid #f59e0b; border-radius: 14px;
+      padding: 13px 14px; margin-bottom: 14px; color: #78350f;
+      font-size: 13px; line-height: 1.65; font-weight: 600;
+    }
+    .email-warn-box strong { display: block; color: #b45309; font-size: 13.5px; margin-bottom: 4px; }
+    body.dark-theme .email-warn-box {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(251, 191, 36, 0.55) !important;
+      color: #fde68a !important;
+    }
+    body.dark-theme .email-warn-box strong { color: #fbbf24 !important; }
     .otp-code-badge { font-family: ui-monospace, monospace; font-size: 16px; font-weight: 700; letter-spacing: 2px; background: #fff; color: var(--royal-blue); padding: 4px 10px; border-radius: 8px; border: 1px solid #c7d7fe; direction: ltr; }
     /* -------------------- نهاية القسم 2: auth-styles.css ----------------------- */
 
@@ -1625,6 +1648,9 @@
             <button type="button" class="btn-primary" id="startSelectedGameBtn" disabled style="margin-top:12px;">بانتظار انضمام صديق...</button>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 1: تحدي الرسم  →  games/game-draw.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="drawGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span id="drawRoleBadge" class="pill-tag">اختر الكلمة</span><span id="drawWordDisplay" class="word-dashes">—</span></div>
@@ -1663,6 +1689,13 @@
             </form>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 1: تحدي الرسم  →  games/game-draw.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 2: تحدي الأسئلة  →  games/game-trivia.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="triviaGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">تحدي الأسئلة</span><span id="triviaProgressLabel" style="font-size:12.5px;color:var(--text-muted);">1 / 5</span></div>
@@ -1679,6 +1712,13 @@
             </div>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 2: تحدي الأسئلة  →  games/game-trivia.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 3: سباق الكلمات  →  games/game-words.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="wordsGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">سباق الكلمات</span><span id="wordsCategoryLabel" style="font-size:12.5px;color:var(--text-muted);">10 كلمات • الأسرع يفوز</span></div>
@@ -1705,6 +1745,13 @@
             </div>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 3: سباق الكلمات  →  games/game-words.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 4: تحدي الذاكرة  →  games/game-memory.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="memoryGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">تحدي الذاكرة</span><span id="memoryTurnBadge" class="pill-tag amber">دور...</span></div>
@@ -1728,6 +1775,13 @@
             <button type="button" class="react-chip-btn" data-react-key="heart"><svg viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span>كفو</span></button>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 4: تحدي الذاكرة  →  games/game-memory.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 5: إكس أو المطوّر  →  games/game-xo.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="xoGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">إكس أو المطوّر</span><span class="pill-tag amber" id="xoTurnBadge">دور...</span></div>
@@ -1744,6 +1798,13 @@
             </div>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 5: إكس أو المطوّر  →  games/game-xo.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 6: برا السالفة  →  games/game-spy.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="spyGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">برا السالفة</span><span class="pill-tag" id="spyCategoryBadge">الفئة</span></div>
@@ -1769,6 +1830,13 @@
             </div>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 6: برا السالفة  →  games/game-spy.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 7: أسرع ردة فعل  →  games/game-reaction.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="reactionGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">أسرع ردة فعل</span><span id="reactionRoundBadge" style="font-size:12px;color:var(--text-muted);">الجولة 1/3</span></div>
@@ -1788,6 +1856,13 @@
             </div>
           </div>
 
+                    <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 7: أسرع ردة فعل  →  games/game-reaction.js  ████████ -->
+          <!-- ========================================================================= -->
+
+          <!-- ========================================================================= -->
+          <!-- ████████  بداية HTML لعبة 8: الحساب السريع  →  games/game-math.js  ████████ -->
+          <!-- ========================================================================= -->
           <div class="card hidden-view" id="mathGamePanel" style="margin-bottom:12px;">
             <div class="draw-header-bar">
               <div style="display:flex;align-items:center;gap:8px;"><span class="pill-tag purple">الحساب السريع</span><span id="mathRoundBadge" style="font-size:12px;color:var(--text-muted);">الجولة 1/3</span></div>
@@ -1804,6 +1879,10 @@
               </div>
             </div>
           </div>
+
+          <!-- ========================================================================= -->
+          <!-- ████████  نهاية HTML لعبة 8: الحساب السريع  →  games/game-math.js  ████████ -->
+          <!-- ========================================================================= -->
 
           <div class="card" style="padding:14px 16px;">
             <div class="section-heading" style="margin-bottom:4px;"><span style="font-size:14px;font-weight:700;">اللاعبون في الغرفة</span><span class="pill-tag" id="playersCountBadge">1</span></div>
@@ -2040,13 +2119,17 @@
 
   <div class="mini-modal-backdrop" id="verifyModal">
     <div class="mini-modal-sheet">
-      <h3 class="sheet-title">تأكيد البريد الإلكتروني</h3>
-      <p class="sheet-sub">أدخل رمز التحقق لتفعيل حسابك في فكرة.</p>
+      <h3 class="sheet-title" id="verifyModalTitle">تنبيه قبل تفعيل الحساب</h3>
+      <p class="sheet-sub" id="verifyModalSub">تحقق من صحة بريدك الإلكتروني قبل المتابعة.</p>
+      <div class="email-warn-box hidden-view" id="emailWarnBox">
+        <strong>تنبيه مهم قبل اللعب</strong>
+        إذا كان البريد الإلكتروني (<span id="emailWarnAddr" dir="ltr" style="font-weight:800;"></span>) غير صحيح أو وهمي، فلن تتمكن من اللعب لأكثر من يومين وسيتم إيقاف حسابك ولن تقدر تستعيده!
+      </div>
       <div class="otp-demo-box"><span>رمز التحقق:</span><span class="otp-code-badge" id="verifyDemoCode">000000</span></div>
       <form id="verifyOtpForm" novalidate>
         <div class="field-group" id="verifyCodeGroup"><div class="input-box"><input type="text" id="verifyCodeInput" placeholder="6 أرقام" inputmode="numeric" maxlength="6" dir="ltr" style="text-align:center;letter-spacing:3px;font-weight:700;" /></div><div class="field-error-text">رمز غير صحيح</div></div>
         <div class="check-row"><label class="check-label"><input type="checkbox" id="enrollFaceAfterVerify" checked /><span>تفعيل الدخول عبر Face ID لحسابي</span></label></div>
-        <button type="submit" class="btn-primary">تأكيد وتفعيل</button>
+        <button type="submit" class="btn-primary" id="verifySubmitBtn">تأكيد وتفعيل</button>
         <button type="button" class="btn-secondary" id="cancelVerifyBtn" style="width:100%;margin-top:8px;">إلغاء</button>
       </form>
     </div>
@@ -2724,6 +2807,47 @@
     const AuthModule = (function () {
       const STORAGE_USERS_KEY = 'fikra_v2_users';
       const STORAGE_SESSION_KEY = 'fikra_v2_session';
+      // ------------------------------------------------------------------
+      // إعداد إرسال رمز التحقق الحقيقي عبر البريد الإلكتروني (EmailJS)
+      // الصق القيم الثلاث من حسابك المجاني في https://www.emailjs.com
+      // وبمجرد تعبئتها سيختفي الرمز التجريبي وتصل رسالة حقيقية لإيميل المستخدم.
+      // ------------------------------------------------------------------
+      const EMAILJS_CONFIG = {
+        serviceId: '',   // مثال: service_xxxxxxx
+        templateId: '',  // مثال: template_xxxxxxx
+        publicKey: ''    // مثال: xxxxxxxxxxxxxxxx
+      };
+      function isEmailJsConfigured() {
+        return !!(EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey);
+      }
+      async function sendRealOtpEmail({ toEmail, toName, otp, purpose }) {
+        if (!isEmailJsConfigured()) return { sent: false, notConfigured: true };
+        try {
+          const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              service_id: EMAILJS_CONFIG.serviceId,
+              template_id: EMAILJS_CONFIG.templateId,
+              user_id: EMAILJS_CONFIG.publicKey,
+              template_params: {
+                to_email: toEmail,
+                email: toEmail,
+                to_name: toName || 'عضو فكرة',
+                otp: otp,
+                code: otp,
+                passcode: otp,
+                purpose: purpose || 'تأكيد حسابك في فكرة',
+                app_name: 'فكرة'
+              }
+            })
+          });
+          if (!res.ok) return { sent: false, error: 'تعذّر إرسال البريد (' + res.status + ')' };
+          return { sent: true };
+        } catch (err) {
+          return { sent: false, error: 'تعذّر الاتصال بخدمة إرسال البريد.' };
+        }
+      }
       const LOCAL_FACEID_KEY = 'fikra_local_faceid_emails_v1';
       const WEBAUTHN_CREDS_KEY = 'fikra_webauthn_creds_v1';
       function getWebAuthnCreds() {
@@ -3057,15 +3181,45 @@
           if (getUsers().some(u => u.email === email)) { setErr('signupEmailGroup', 'هذا البريد مسجّل بالفعل'); showAlert('signupAlert', 'سجّل دخولك بدلاً من ذلك.', 'info'); return; }
           const salt = generateSalt(), passwordHash = await hashPassword(pw, salt), otp = generateOtp();
           pendingSignup = { name, email, salt, passwordHash, otp, friendCode: generateEasyId(getUsers()) };
-          document.getElementById('verifyDemoCode').textContent = otp;
+          const demoBox = document.querySelector('#verifyModal .otp-demo-box');
           document.getElementById('verifyCodeInput').value = '';
-          document.getElementById('verifyModal').classList.add('open');
-          UtilsModule.showToast('رمز التحقق: ' + otp, 4000);
+          if (isEmailJsConfigured()) {
+            if (demoBox) demoBox.classList.add('hidden-view');
+            const wb = document.getElementById('emailWarnBox'); if (wb) wb.classList.add('hidden-view');
+            const cg = document.getElementById('verifyCodeGroup'); if (cg) cg.classList.remove('hidden-view');
+            const te = document.getElementById('verifyModalTitle'); if (te) te.textContent = 'تأكيد البريد الإلكتروني';
+            const se = document.getElementById('verifyModalSub'); if (se) se.textContent = 'أدخل رمز التحقق لتفعيل حسابك في فكرة.';
+            const be = document.getElementById('verifySubmitBtn'); if (be) be.textContent = 'تأكيد وتفعيل';
+            UtilsModule.showToast('جارٍ إرسال رمز التحقق إلى بريدك...', 2500);
+            const mailRes = await sendRealOtpEmail({ toEmail: email, toName: name, otp, purpose: 'تأكيد إنشاء حسابك في فكرة' });
+            if (!mailRes.sent) {
+              showAlert('signupAlert', mailRes.error || 'تعذّر إرسال رمز التحقق للبريد. تأكد من إعدادات EmailJS.');
+              return;
+            }
+            document.getElementById('verifyModal').classList.add('open');
+            UtilsModule.showToast('تم إرسال رمز التحقق إلى ' + email + ' ✓', 4500);
+          } else {
+            if (demoBox) demoBox.classList.add('hidden-view');
+            const warnBox = document.getElementById('emailWarnBox');
+            const warnAddr = document.getElementById('emailWarnAddr');
+            const codeGrp = document.getElementById('verifyCodeGroup');
+            const titleEl = document.getElementById('verifyModalTitle');
+            const subEl = document.getElementById('verifyModalSub');
+            const btnEl = document.getElementById('verifySubmitBtn');
+            if (warnBox) warnBox.classList.remove('hidden-view');
+            if (warnAddr) warnAddr.textContent = email;
+            if (codeGrp) codeGrp.classList.add('hidden-view');
+            if (titleEl) titleEl.textContent = 'تنبيه مهم حول البريد الإلكتروني';
+            if (subEl) subEl.textContent = 'تأكد أن بريدك حقيقي عشان ما تخسر حسابك.';
+            if (btnEl) btnEl.textContent = 'موافق، بريدي صحيح — ابدأ اللعب';
+            pendingSignup.skipOtp = true;
+            document.getElementById('verifyModal').classList.add('open');
+          }
         });
 
         document.getElementById('verifyOtpForm').addEventListener('submit', e => {
           e.preventDefault(); if (!pendingSignup) return;
-          if (document.getElementById('verifyCodeInput').value.trim() !== pendingSignup.otp) { setErr('verifyCodeGroup', 'رمز غير صحيح'); return; }
+          if (!pendingSignup.skipOtp && document.getElementById('verifyCodeInput').value.trim() !== pendingSignup.otp) { setErr('verifyCodeGroup', 'رمز غير صحيح'); return; }
           const wantFace = document.getElementById('enrollFaceAfterVerify').checked;
           const user = { name: pendingSignup.name, email: pendingSignup.email, salt: pendingSignup.salt, passwordHash: pendingSignup.passwordHash, friendCode: pendingSignup.friendCode, score: 0, faceIdEnabled: false };
           const all = getUsers(); all.push(user); saveUsers(all); pendingSignup = null;
@@ -3105,10 +3259,25 @@
         document.getElementById('openForgotBtn').addEventListener('click', () => { document.getElementById('forgotStep1Form').classList.remove('hidden-view'); document.getElementById('forgotStep2Form').classList.add('hidden-view'); document.getElementById('forgotModal').classList.add('open'); });
         document.getElementById('closeForgotBtn').addEventListener('click', () => document.getElementById('forgotModal').classList.remove('open'));
         document.getElementById('backForgotBtn').addEventListener('click', () => { document.getElementById('forgotStep2Form').classList.add('hidden-view'); document.getElementById('forgotStep1Form').classList.remove('hidden-view'); });
-        document.getElementById('forgotStep1Form').addEventListener('submit', e => {
+        document.getElementById('forgotStep1Form').addEventListener('submit', async e => {
           e.preventDefault(); const em = document.getElementById('forgotEmail').value.trim().toLowerCase();
-          if (!getUsers().some(u => u.email === em)) { UtilsModule.showToast('البريد غير مسجّل'); return; }
-          const otp = generateOtp(); pendingForgot = { email: em, otp }; document.getElementById('forgotDemoCode').textContent = otp;
+          const foundUser = getUsers().find(u => u.email === em);
+          if (!foundUser) { UtilsModule.showToast('البريد غير مسجّل'); return; }
+          const otp = generateOtp(); pendingForgot = { email: em, otp };
+          const demoBox = document.querySelector('#forgotStep2Form .otp-demo-box');
+          if (isEmailJsConfigured()) {
+            if (demoBox) demoBox.classList.add('hidden-view');
+            UtilsModule.showToast('جارٍ إرسال رمز الاستعادة إلى بريدك...', 2500);
+            const mailRes = await sendRealOtpEmail({ toEmail: em, toName: foundUser.name, otp, purpose: 'استعادة كلمة المرور في فكرة' });
+            if (!mailRes.sent) {
+              UtilsModule.showToast(mailRes.error || 'تعذّر إرسال رمز الاستعادة للبريد.', 4000);
+              return;
+            }
+            UtilsModule.showToast('تم إرسال رمز الاستعادة إلى بريدك ✓', 4200);
+          } else {
+            if (demoBox) demoBox.classList.remove('hidden-view');
+            document.getElementById('forgotDemoCode').textContent = otp;
+          }
           document.getElementById('forgotStep1Form').classList.add('hidden-view'); document.getElementById('forgotStep2Form').classList.remove('hidden-view');
         });
         document.getElementById('forgotStep2Form').addEventListener('submit', async e => {
@@ -3994,7 +4163,7 @@
           const el = document.getElementById(id); if (el) el.classList.add('hidden-view');
         });
         if (gameId === 'draw') { document.getElementById('drawGamePanel').classList.remove('hidden-view'); DrawGameModule.syncFromRoom(room); }
-        else if (gameId === 'trivia') { document.getElementById('triviaGamePanel').classList.remove('hidden-view'); TriviaGameModule.start(); }
+        else if (gameId === 'trivia') { document.getElementById('triviaGamePanel').classList.remove('hidden-view'); TriviaGameModule.syncFromRoom(room); }
         else if (gameId === 'words') { document.getElementById('wordsGamePanel').classList.remove('hidden-view'); WordsGameModule.syncFromRoom(room); }
         else if (gameId === 'memory') { document.getElementById('memoryGamePanel').classList.remove('hidden-view'); MemoryGameModule.syncFromRoom(room); }
         else if (gameId === 'xo') { document.getElementById('xoGamePanel').classList.remove('hidden-view'); XoGameModule.syncFromRoom(room); }
@@ -4017,6 +4186,8 @@
         const maxR = Number(room.maxRounds) || 3;
         if (room.selectedGame === 'draw') {
           room.drawState = DrawGameModule.createRoundState(room.players, 1, null, maxR);
+        } else if (room.selectedGame === 'trivia') {
+          room.triviaState = TriviaGameModule.createState(1, maxR);
         } else if (room.selectedGame === 'words') {
           room.wordsState = WordsGameModule.createRoundState(1, maxR);
         } else if (room.selectedGame === 'memory') {
@@ -4139,6 +4310,8 @@
                 showPickerUI();
               } else if (room.status === 'playing' && room.selectedGame === 'draw') {
                 DrawGameModule.syncFromRoom(room);
+              } else if (room.status === 'playing' && room.selectedGame === 'trivia') {
+                TriviaGameModule.syncFromRoom(room);
               } else if (room.status === 'playing' && room.selectedGame === 'words') {
                 WordsGameModule.syncFromRoom(room);
               } else if (room.status === 'playing' && room.selectedGame === 'memory') {
@@ -4260,6 +4433,9 @@
     /* -------------------------------------------------------------------------- */
     /* القسم 8: اللعبة الأولى — تحدي الرسم (game-draw.js)                         */
     /* -------------------------------------------------------------------------- */
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 1: تحدي الرسم  →  games/game-draw.js  ████████ */
+    /* ========================================================================== */
     const DrawGameModule = (function () {
       const WORDS = [
         'صاروخ', 'قهوة', 'قطة', 'شمس', 'سيارة', 'جمل', 'نخلة', 'بركان', 'كتاب', 'دراجة',
@@ -4353,6 +4529,7 @@
         const wordNow = (currentState && currentState.word) || '—';
         const roundNow = (currentState && currentState.round) || 1;
         const maxNow = (currentState && currentState.maxRounds) || 3;
+        const cdEndsAt = roundNow < maxNow ? (Date.now() + 3600) : 0;
         RoomsModule.updateRoomState(rm => {
           if (!rm.drawState) return;
           if (rm.drawState.phase === 'result' && rm.drawState.round === roundNow) return;
@@ -4361,6 +4538,7 @@
           rm.drawState.resultSub = sub || ('الكلمة كانت: ' + (rm.drawState.word || '—'));
           rm.drawState.winnerName = winnerName || '';
           rm.drawState.resultAt = Date.now();
+          rm.drawState.countdownEndsAt = cdEndsAt;
         });
         const room = RoomsModule.getRoom(), self = RoomsModule.getSelf();
         if (room && self) {
@@ -4373,7 +4551,8 @@
             winnerName: winnerName || '',
             word: wordNow,
             round: roundNow,
-            maxRounds: maxNow
+            maxRounds: maxNow,
+            countdownEndsAt: cdEndsAt
           });
         }
       }
@@ -4492,6 +4671,7 @@
             RoundCountdown.play({
               title: ds.resultTitle || 'انتهت الجولة!',
               sub: 'الجولة ' + (curR + 1) + ' من ' + maxR + ' تبدأ بعد...',
+              endsAt: ds.countdownEndsAt || 0,
               onDone: () => {
                 strokes = [];
                 redraw();
@@ -4646,6 +4826,7 @@
             RoundCountdown.play({
               title: m.title || 'انتهت الجولة!',
               sub: 'الجولة ' + (curR + 1) + ' من ' + maxR + ' تبدأ بعد...',
+              endsAt: m.countdownEndsAt || 0,
               onDone: () => {
                 strokes = [];
                 redraw();
@@ -4666,12 +4847,18 @@
 
       return { init, createRoundState, syncFromRoom, stop, resizeCanvas, handleNet };
     })();
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 1: تحدي الرسم  →  games/game-draw.js  ████████ */
+    /* ========================================================================== */
     /* -------------------- نهاية القسم 8: game-draw.js ------------------------- */
 
 
     /* -------------------------------------------------------------------------- */
     /* القسم 9: اللعبة الثانية — تحدي الأسئلة (game-trivia.js)                    */
     /* -------------------------------------------------------------------------- */
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 2: تحدي الأسئلة  →  games/game-trivia.js  ████████ */
+    /* ========================================================================== */
     const TriviaGameModule = (function () {
       const QS_BANK = [
         { c: 'علوم وفضاء', q: 'ما هو الكوكب الأقرب إلى الشمس؟', opts: ['عطارد', 'الزهرة', 'المريخ', 'الأرض'], a: 0 },
@@ -4747,6 +4934,23 @@
       ];
       const ROUND_SIZE = 10;
       let sessionQs = [], idx = 0, t = 15, iv = null, scoreCount = 0, locked = false;
+      let lastRoundId = '', handledWinRound = '', currentState = null;
+
+      function createState(roundNum, maxRounds) {
+        const indices = QS_BANK.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, ROUND_SIZE);
+        return {
+          round: roundNum || 1,
+          maxRounds: maxRounds || 3,
+          roundId: 'tv_' + Date.now(),
+          qIndices: indices,
+          startedAt: Date.now(),
+          finished: false,
+          winnerId: '',
+          winnerName: '',
+          winnerScore: 0,
+          countdownEndsAt: 0
+        };
+      }
 
       function pickSession() {
         sessionQs = QS_BANK.slice().sort(() => Math.random() - 0.5).slice(0, ROUND_SIZE);
@@ -4755,11 +4959,78 @@
 
       function stop() { clearInterval(iv); iv = null; }
 
+      function finishForMe() {
+        stop();
+        const self = RoomsModule.getSelf();
+        const wName = self ? self.name : 'لاعب';
+        const curR = (currentState && currentState.round) || 1;
+        const maxR = (currentState && currentState.maxRounds) || 3;
+        document.getElementById('triviaBox').classList.add('hidden-view');
+        document.getElementById('triviaEndBanner').classList.remove('hidden-view');
+        document.getElementById('triviaEndSub').textContent = 'أجبت على ' + scoreCount + ' من ' + sessionQs.length + ' (' + (scoreCount * 60) + ' نقطة)';
+        if (currentState) {
+          RoomsModule.updateRoomState(rm => {
+            if (!rm.triviaState || rm.triviaState.roundId !== currentState.roundId || rm.triviaState.finished) return;
+            rm.triviaState.finished = true;
+            rm.triviaState.winnerId = self ? self.id : '';
+            rm.triviaState.winnerName = wName;
+            rm.triviaState.winnerScore = scoreCount;
+            rm.triviaState.countdownEndsAt = curR < maxR ? (Date.now() + 3600) : 0;
+          });
+        }
+      }
+
+      function syncFromRoom(room) {
+        if (!room || !room.triviaState) {
+          if (room && room.hostEmail && AuthModule.getCurrentUser() && room.hostEmail === AuthModule.getCurrentUser().email) {
+            RoomsModule.updateRoomState(rm => {
+              if (!rm.triviaState) rm.triviaState = createState(1, Number(rm.maxRounds) || 3);
+            });
+          }
+          return;
+        }
+        const ts = room.triviaState;
+        currentState = ts;
+        const qIdxArr = Array.isArray(ts.qIndices) ? ts.qIndices : (ts.qIndices && typeof ts.qIndices === 'object' ? Object.values(ts.qIndices) : []);
+        if (ts.roundId !== lastRoundId) {
+          lastRoundId = ts.roundId;
+          sessionQs = qIdxArr.map(i => QS_BANK[i]).filter(Boolean);
+          if (!sessionQs.length) sessionQs = QS_BANK.slice(0, ROUND_SIZE);
+          idx = 0; scoreCount = 0; locked = false;
+          render();
+        }
+        if (ts.finished) {
+          stop();
+          document.getElementById('triviaBox').classList.add('hidden-view');
+          document.getElementById('triviaEndBanner').classList.remove('hidden-view');
+          const curR = ts.round || 1, maxR = ts.maxRounds || 3;
+          document.getElementById('triviaEndSub').textContent = 'أول من أنهى: ' + (ts.winnerName || 'لاعب') + ' (' + (ts.winnerScore || 0) + '/' + sessionQs.length + ') • نتيجتك: ' + scoreCount + '/' + sessionQs.length;
+          if (handledWinRound !== ts.roundId) {
+            handledWinRound = ts.roundId;
+            if (curR < maxR) {
+              RoundCountdown.play({
+                title: 'انتهت الجولة ' + curR + ' من ' + maxR,
+                sub: 'الجولة التالية تبدأ بعد...',
+                endsAt: ts.countdownEndsAt || 0,
+                onDone: () => {
+                  const rm = RoomsModule.getRoom(), me = AuthModule.getCurrentUser();
+                  if (rm && me && rm.hostEmail === me.email) {
+                    RoomsModule.updateRoomState(r => { r.triviaState = createState(curR + 1, maxR); });
+                  }
+                }
+              });
+            }
+          }
+        }
+      }
+
       function render() {
         stop(); locked = false;
         if (!sessionQs.length) pickSession();
         const item = sessionQs[idx];
-        document.getElementById('triviaProgressLabel').textContent = (idx + 1) + ' / ' + sessionQs.length;
+        const rNum = (currentState && currentState.round) || 1;
+        const rMax = (currentState && currentState.maxRounds) || 3;
+        document.getElementById('triviaProgressLabel').textContent = 'ج' + rNum + '/' + rMax + ' • ' + (idx + 1) + '/' + sessionQs.length;
         const catEl = document.getElementById('triviaCategoryBadge');
         if (catEl) catEl.textContent = item.c || 'معلومات عامة';
         document.getElementById('triviaQuestion').textContent = item.q;
@@ -4769,43 +5040,53 @@
         item.opts.forEach((o, i) => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'trivia-opt-btn'; b.textContent = o;
           b.addEventListener('click', () => {
-            if (locked) return; locked = true; stop();
+            if (locked || (currentState && currentState.finished)) return;
+            locked = true; stop();
             box.querySelectorAll('.trivia-opt-btn').forEach((x, j) => { if (j === item.a) x.classList.add('correct'); });
             if (i === item.a) { scoreCount++; const self = RoomsModule.getSelf(); if (self) RoomsModule.addScore(self.id, 60); }
             else b.classList.add('wrong');
             setTimeout(() => {
+              if (currentState && currentState.finished) return;
               idx++;
-              if (idx >= sessionQs.length) {
-                document.getElementById('triviaBox').classList.add('hidden-view');
-                document.getElementById('triviaEndBanner').classList.remove('hidden-view');
-                document.getElementById('triviaEndSub').textContent = 'أجبت على ' + scoreCount + ' من ' + sessionQs.length + ' (' + (scoreCount * 60) + ' نقطة)';
-              } else render();
-            }, 950);
+              if (idx >= sessionQs.length) finishForMe();
+              else render();
+            }, 750);
           });
           box.appendChild(b);
         });
         t = 15; const pill = document.getElementById('triviaTimerPill'); pill.textContent = ' ' + t;
         iv = setInterval(() => {
+          if (currentState && currentState.finished) { stop(); return; }
           t--; pill.textContent = ' ' + t;
           if (t <= 0) {
             stop(); idx++;
-            if (idx >= sessionQs.length) {
-              document.getElementById('triviaBox').classList.add('hidden-view');
-              document.getElementById('triviaEndBanner').classList.remove('hidden-view');
-              document.getElementById('triviaEndSub').textContent = 'أجبت على ' + scoreCount + ' من ' + sessionQs.length;
-            } else render();
+            if (idx >= sessionQs.length) finishForMe();
+            else render();
           }
         }, 1000);
       }
-      function init() { document.getElementById('restartTriviaBtn').addEventListener('click', () => { pickSession(); render(); }); }
-      return { init, start: () => { pickSession(); render(); }, stop };
+      function init() {
+        document.getElementById('restartTriviaBtn').addEventListener('click', () => {
+          const rm = RoomsModule.getRoom();
+          const maxR = (rm && Number(rm.maxRounds)) || 3;
+          if (rm) RoomsModule.updateRoomState(r => { r.triviaState = createState(1, maxR); });
+          else { pickSession(); render(); }
+        });
+      }
+      return { init, createState, syncFromRoom, start: () => { const rm = RoomsModule.getRoom(); if (rm && rm.triviaState) syncFromRoom(rm); else { pickSession(); render(); } }, stop };
     })();
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 2: تحدي الأسئلة  →  games/game-trivia.js  ████████ */
+    /* ========================================================================== */
     /* -------------------- نهاية القسم 9: game-trivia.js ----------------------- */
 
 
     /* -------------------------------------------------------------------------- */
     /* القسم 9.2: اللعبة الثالثة — سباق الكلمات (game-words.js)                   */
     /* -------------------------------------------------------------------------- */
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 3: سباق الكلمات  →  games/game-words.js  ████████ */
+    /* ========================================================================== */
     const WordsGameModule = (function () {
       const WORD_POOL = [
         'فكرة', 'سرعة', 'قمر', 'شمس', 'نجوم', 'صاروخ', 'بحر', 'جبل', 'صحراء', 'نخلة',
@@ -4853,9 +5134,11 @@
         box.innerHTML = '';
         const players = Array.isArray(room && room.players) ? room.players : [];
         const prog = ws.progress || {};
-        const sorted = players.slice().sort((a, b) => ((prog[b.id] && prog[b.id].count) || 0) - ((prog[a.id] && prog[a.id].count) || 0));
+        const safeKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+        const sorted = players.slice().sort((a, b) => ((prog[safeKey(b.id)] && prog[safeKey(b.id)].count) || 0) - ((prog[safeKey(a.id)] && prog[safeKey(a.id)].count) || 0));
         sorted.forEach((p, idx) => {
-          const c = (prog[p.id] && prog[p.id].count) || 0;
+          const pk = safeKey(p.id);
+          const c = (prog[pk] && prog[pk].count) || 0;
           const isWin = ws.winnerId && ws.winnerId === p.id;
           const pill = document.createElement('div');
           pill.className = 'words-player-pill' + (isWin ? ' winner' : (idx === 0 && c > 0 ? ' leader' : ''));
@@ -4940,6 +5223,7 @@
               RoundCountdown.play({
                 title: 'انتهت الجولة ' + curR + ' من ' + maxR,
                 sub: 'الجولة التالية تبدأ بعد...',
+                endsAt: ws.countdownEndsAt || 0,
                 onDone: () => {
                   const rm = RoomsModule.getRoom();
                   const me = AuthModule.getCurrentUser();
@@ -4979,13 +5263,15 @@
             RoomsModule.addScore(self.id, isWin ? 110 : 10);
             RoomsModule.updateRoomState(rm => {
               if (!rm.wordsState || rm.wordsState.roundId !== currentState.roundId) return;
+              const safeKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
               if (!rm.wordsState.progress) rm.wordsState.progress = {};
-              rm.wordsState.progress[self.id] = { count: myDoneCount, name: self.name };
+              rm.wordsState.progress[safeKey(self.id)] = { count: myDoneCount, name: self.name };
               if (isWin && !rm.wordsState.finished) {
                 rm.wordsState.finished = true;
                 rm.wordsState.winnerId = self.id;
                 rm.wordsState.winnerName = self.name;
                 rm.wordsState.winTimeSec = winTime;
+                rm.wordsState.countdownEndsAt = (rm.wordsState.round || 1) < (rm.wordsState.maxRounds || 3) ? (Date.now() + 3600) : 0;
               }
             });
           }
@@ -5013,12 +5299,18 @@
 
       return { init, createRoundState, syncFromRoom, stop };
     })();
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 3: سباق الكلمات  →  games/game-words.js  ████████ */
+    /* ========================================================================== */
     /* -------------------- نهاية القسم 9.2: game-words.js ---------------------- */
 
 
     /* -------------------------------------------------------------------------- */
     /* القسم 9.4: اللعبة الرابعة — تحدي الذاكرة (game-memory.js)                  */
     /* -------------------------------------------------------------------------- */
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 4: تحدي الذاكرة  →  games/game-memory.js  ████████ */
+    /* ========================================================================== */
     const MemoryGameModule = (function () {
       const THEMES = [
         ['🚀', '🎨', '⚡', '🔥', '👑', '💎', '🎯', '🌟'],
@@ -5088,6 +5380,7 @@
             RoundCountdown.play({
               title: 'انتهت الجولة ' + curR + ' من ' + maxR,
               sub: 'الجولة التالية تبدأ بعد...',
+              endsAt: ms.countdownEndsAt || 0,
               onDone: () => {
                 const me = AuthModule.getCurrentUser();
                 if (me && room.hostEmail === me.email) {
@@ -5127,7 +5420,7 @@
                 if (!matched.includes(b)) matched.push(b);
                 rm.memoryState.matched = matched;
                 rm.memoryState.flipped = [];
-                if (matched.length >= rm.memoryState.deck.length) rm.memoryState.finished = true;
+                if (matched.length >= rm.memoryState.deck.length) { rm.memoryState.finished = true; rm.memoryState.countdownEndsAt = (rm.memoryState.round || 1) < (rm.memoryState.maxRounds || 3) ? (Date.now() + 3600) : 0; }
               } else {
                 rm.memoryState.flipped = [];
                 // Switch turn to next player
@@ -5157,6 +5450,9 @@
 
       return { init, createGameState, syncFromRoom: render, stop };
     })();
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 4: تحدي الذاكرة  →  games/game-memory.js  ████████ */
+    /* ========================================================================== */
     /* -------------------- نهاية القسم 9.4: game-memory.js --------------------- */
 
 
@@ -5164,38 +5460,50 @@
     /* القسم 9.6: العد التنازلي بين الجولات (round-countdown.js)                  */
     /* -------------------------------------------------------------------------- */
     const RoundCountdown = (function () {
-      let timer = null, active = false;
-      function play({ title, sub, onDone }) {
-        if (active) return;
+      let timer = null, active = false, lastEndsAt = 0, lastShown = -1;
+      function play({ title, sub, endsAt, onDone }) {
+        const target = (typeof endsAt === 'number' && endsAt > 0) ? endsAt : (Date.now() + 3400);
+        if (active && Math.abs(target - lastEndsAt) < 250) return;
+        clearInterval(timer);
         active = true;
+        lastEndsAt = target;
+        lastShown = -1;
         const ov = document.getElementById('roundCountdownOverlay');
         const tEl = document.getElementById('countdownTitle');
         const sEl = document.getElementById('countdownSub');
         const nEl = document.getElementById('countdownNum');
-        tEl.textContent = title || 'انتهت الجولة!';
-        sEl.textContent = sub || 'الجولة التالية تبدأ بعد...';
-        let n = 3;
-        const paint = () => {
-          nEl.textContent = String(n);
+        if (tEl) tEl.textContent = title || 'انتهت الجولة!';
+        if (sEl) sEl.textContent = sub || 'الجولة التالية تبدأ بعد...';
+        const paint = (val) => {
+          if (val === lastShown) return;
+          lastShown = val;
+          if (!nEl) return;
+          nEl.textContent = String(val);
           nEl.style.animation = 'none';
           void nEl.offsetWidth;
           nEl.style.animation = 'cdPop 0.55s ease';
         };
-        paint();
-        ov.classList.add('open');
-        clearInterval(timer);
-        timer = setInterval(() => {
-          n--;
-          if (n <= 0) {
+        const tick = () => {
+          const leftMs = target - Date.now();
+          if (leftMs <= 0) {
             clearInterval(timer);
-            ov.classList.remove('open');
+            timer = null;
             active = false;
+            lastEndsAt = 0;
+            lastShown = -1;
+            if (ov) ov.classList.remove('open');
             if (onDone) onDone();
-          } else paint();
-        }, 1000);
+            return;
+          }
+          const num = Math.max(1, Math.min(3, Math.ceil(leftMs / 1000)));
+          paint(num);
+        };
+        if (ov) ov.classList.add('open');
+        tick();
+        timer = setInterval(tick, 80);
       }
       function cancel() {
-        clearInterval(timer); active = false;
+        clearInterval(timer); timer = null; active = false; lastEndsAt = 0; lastShown = -1;
         const ov = document.getElementById('roundCountdownOverlay');
         if (ov) ov.classList.remove('open');
       }
@@ -5854,6 +6162,9 @@
       return { init, spawn };
     })();
 
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 5: إكس أو المطوّر  →  games/game-xo.js  ████████ */
+    /* ========================================================================== */
     const XoGameModule = (function () {
       const WINS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
       let iv = null, handledKey = '';
@@ -5894,7 +6205,7 @@
           document.getElementById('xoEndBanner').classList.remove('hidden-view');
           if (handledKey !== xs.roundId) {
             handledKey = xs.roundId;
-            if ((xs.round || 1) < (xs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + xs.round, sub: 'الجولة التالية تبدأ بعد...', onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.xoState = createState(r.players, (xs.round || 1) + 1, xs.maxRounds || 3); }); } });
+            if ((xs.round || 1) < (xs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + xs.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: xs.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.xoState = createState(r.players, (xs.round || 1) + 1, xs.maxRounds || 3); }); } });
           }
         }
       }
@@ -5904,12 +6215,12 @@
           const xs = rm.xoState; if (!xs || xs.finished || xs.board[idx]) return;
           xs.board[idx] = mark; const w = checkWin(xs.board);
           if (w) {
-            xs.finished = true; xs.winLine = w.line;
+            xs.finished = true; xs.winLine = w.line; xs.countdownEndsAt = (xs.round || 1) < (xs.maxRounds || 3) ? (Date.now() + 3600) : 0;
             const winId = w.mark === 'X' ? xs.xId : xs.oId, winName = w.mark === 'X' ? xs.xName : xs.oName;
             xs.winnerText = 'الفائز: ' + winName;
             const self = RoomsModule.getSelf();
             if (self && self.id === winId) { RoomsModule.addScore(self.id, 80); StatsProgressModule.recordMatch('إكس أو المطوّر', 'فوز', 80); SoundFXModule.play('win'); }
-          } else if (xs.board.every(c => c)) { xs.finished = true; xs.winnerText = 'تعادل!'; }
+          } else if (xs.board.every(c => c)) { xs.finished = true; xs.winnerText = 'تعادل!'; xs.countdownEndsAt = (xs.round || 1) < (xs.maxRounds || 3) ? (Date.now() + 3600) : 0; }
           else { xs.turn = xs.turn === 'X' ? 'O' : 'X'; xs.turnEndsAt = Date.now() + 10000; }
         });
       }
@@ -5920,6 +6231,14 @@
       return { init, createState, syncFromRoom, stop };
     })();
 
+
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 5: إكس أو المطوّر  →  games/game-xo.js  ████████ */
+    /* ========================================================================== */
+
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 6: برا السالفة  →  games/game-spy.js  ████████ */
+    /* ========================================================================== */
     const SpyGameModule = (function () {
       const CATS = {
         'أكل': ['كبسة', 'شاورما', 'بيتزا', 'برجر', 'مندي', 'كنافة', 'فلافل', 'سوشي', 'بقلاوة', 'حمص'],
@@ -5974,7 +6293,7 @@
           document.getElementById('spyEndBanner').classList.remove('hidden-view');
           if (handledKey !== ss.roundId) {
             handledKey = ss.roundId; StatsProgressModule.unlockBadge('detective');
-            if ((ss.round || 1) < (ss.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ss.round, sub: 'الجولة التالية تبدأ بعد...', onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.spyState = createState(r.players, (ss.round || 1) + 1, ss.maxRounds || 3); }); } });
+            if ((ss.round || 1) < (ss.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ss.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: ss.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.spyState = createState(r.players, (ss.round || 1) + 1, ss.maxRounds || 3); }); } });
           }
         }
       }
@@ -5987,7 +6306,7 @@
           if (Object.keys(ss.votes).length >= (rm.players || []).length) {
             const counts = {}; Object.values(ss.votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
             const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-            ss.finished = true; const caught = top === ss.spyId;
+            ss.finished = true; ss.countdownEndsAt = (ss.round || 1) < (ss.maxRounds || 3) ? (Date.now() + 3600) : 0; const caught = top === ss.spyId;
             ss.resultTitle = caught ? 'كشفتوا برا السالفة!' : 'نجا برا السالفة!';
             ss.resultSub = 'كان برا السالفة: ' + ss.spyName + ' • الكلمة: ' + ss.word;
             const self = RoomsModule.getSelf();
@@ -6006,6 +6325,13 @@
       return { init, createState, syncFromRoom, stop };
     })();
 
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 6: برا السالفة  →  games/game-spy.js  ████████ */
+    /* ========================================================================== */
+
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 7: أسرع ردة فعل  →  games/game-reaction.js  ████████ */
+    /* ========================================================================== */
     const ReactionGameModule = (function () {
       let to = null, handledKey = '';
       function stop() { clearTimeout(to); to = null; }
@@ -6023,7 +6349,7 @@
           document.getElementById('reactionEndBanner').classList.remove('hidden-view');
           if (handledKey !== rs.roundId) {
             handledKey = rs.roundId;
-            if ((rs.round || 1) < (rs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + rs.round, sub: 'الجولة التالية تبدأ بعد...', onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.reactionState = createState((rs.round || 1) + 1, rs.maxRounds || 3); }); } });
+            if ((rs.round || 1) < (rs.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + rs.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: rs.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.reactionState = createState((rs.round || 1) + 1, rs.maxRounds || 3); }); } });
           }
           return;
         }
@@ -6039,7 +6365,7 @@
         const rs = room.reactionState;
         if (Date.now() < rs.goAt) { SoundFXModule.play('wrong'); UtilsModule.showToast('بدري! انتظر اللون الأخضر'); return; }
         const ms = Math.max(1, Date.now() - rs.goAt), self = RoomsModule.getSelf(); if (!self) return;
-        RoomsModule.updateRoomState(rm => { if (!rm.reactionState || rm.reactionState.finished) return; rm.reactionState.finished = true; rm.reactionState.winnerName = self.name; rm.reactionState.winMs = ms; });
+        RoomsModule.updateRoomState(rm => { if (!rm.reactionState || rm.reactionState.finished) return; rm.reactionState.finished = true; rm.reactionState.winnerName = self.name; rm.reactionState.winMs = ms; rm.reactionState.countdownEndsAt = (rm.reactionState.round || 1) < (rm.reactionState.maxRounds || 3) ? (Date.now() + 3600) : 0; });
         RoomsModule.addScore(self.id, 70); StatsProgressModule.unlockBadge('speed'); StatsProgressModule.recordMatch('أسرع ردة فعل', ms + 'ms', 70); SoundFXModule.play('win');
       }
       function init() {
@@ -6050,6 +6376,13 @@
       return { init, createState, syncFromRoom, stop };
     })();
 
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 7: أسرع ردة فعل  →  games/game-reaction.js  ████████ */
+    /* ========================================================================== */
+
+    /* ========================================================================== */
+    /* ████████  بداية JS لعبة 8: الحساب السريع  →  games/game-math.js  ████████ */
+    /* ========================================================================== */
     const MathGameModule = (function () {
       let iv = null, handledKey = '';
       function stop() { clearInterval(iv); iv = null; }
@@ -6082,7 +6415,7 @@
           document.getElementById('mathEndBanner').classList.remove('hidden-view');
           if (handledKey !== ms.roundId) {
             handledKey = ms.roundId;
-            if ((ms.round || 1) < (ms.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ms.round, sub: 'الجولة التالية تبدأ بعد...', onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.mathState = createState((ms.round || 1) + 1, ms.maxRounds || 3); }); } });
+            if ((ms.round || 1) < (ms.maxRounds || 3)) RoundCountdown.play({ title: 'انتهت الجولة ' + ms.round, sub: 'الجولة التالية تبدأ بعد...', endsAt: ms.countdownEndsAt || 0, onDone: () => { const rm = RoomsModule.getRoom(), u = AuthModule.getCurrentUser(); if (rm && u && rm.hostEmail === u.email) RoomsModule.updateRoomState(r => { r.mathState = createState((ms.round || 1) + 1, ms.maxRounds || 3); }); } });
           }
         } else {
           document.getElementById('mathEndBanner').classList.add('hidden-view');
@@ -6096,7 +6429,7 @@
         const self = RoomsModule.getSelf(); if (!self) return;
         const sec = Number(((Date.now() - ms.startedAt) / 1000).toFixed(1));
         btn.classList.add('correct'); SoundFXModule.play('win');
-        RoomsModule.updateRoomState(rm => { if (!rm.mathState || rm.mathState.finished) return; rm.mathState.finished = true; rm.mathState.winnerName = self.name; rm.mathState.winSec = sec; });
+        RoomsModule.updateRoomState(rm => { if (!rm.mathState || rm.mathState.finished) return; rm.mathState.finished = true; rm.mathState.winnerName = self.name; rm.mathState.winSec = sec; rm.mathState.countdownEndsAt = (rm.mathState.round || 1) < (rm.mathState.maxRounds || 3) ? (Date.now() + 3600) : 0; });
         RoomsModule.addScore(self.id, 50); StatsProgressModule.unlockBadge('genius'); StatsProgressModule.recordMatch('الحساب السريع', sec + 'ث', 50);
       }
       function init() {
@@ -6105,6 +6438,9 @@
       }
       return { init, createState, syncFromRoom, stop };
     })();
+    /* ========================================================================== */
+    /* ████████  نهاية JS لعبة 8: الحساب السريع  →  games/game-math.js  ████████ */
+    /* ========================================================================== */
 
     ThemeModule.init();
     SoundFXModule.init();
