@@ -3878,14 +3878,17 @@
           b.classList.toggle('active', Number(b.dataset.rounds) === mr);
         });
         waitBanner.classList.toggle('ready', ready);
+        const hostMode = isRoomHost();
         waitText.textContent = ready
-          ? 'الغرفة جاهزة (' + count + ' لاعبين) — اختر اللعبة ثم اضغط بدء اللعبة'
+          ? (hostMode
+            ? 'الغرفة جاهزة (' + count + ' لاعبين) — اختر اللعبة ثم اضغط بدء اللعبة'
+            : 'الغرفة جاهزة (' + count + ' لاعبين) — فقط الهوست يختار أو يغيّر اللعبة')
           : 'بانتظار انضمام لاعب واحد على الأقل لبدء اللعبة (' + count + '/2)';
 
         const sel = room.selectedGame;
         Object.keys(cards).forEach(k => {
           cards[k][0].classList.toggle('selected', sel === k);
-          cards[k][1].textContent = sel === k ? '✓ مختارة' : 'اختيار';
+          cards[k][1].textContent = sel === k ? '✓ مختارة' : (hostMode ? 'اختيار' : 'للهوست فقط');
         });
 
         if (!ready) {
@@ -3944,7 +3947,16 @@
         updateGamePickerUI();
       }
 
+      function isRoomHost() {
+        const u = AuthModule.getCurrentUser();
+        return !!(room && u && room.hostEmail && u.email && String(room.hostEmail).toLowerCase() === String(u.email).toLowerCase());
+      }
+
       function backToPicker() {
+        if (room && !isRoomHost()) {
+          UtilsModule.showToast('فقط الهوست يقدر يغيّر اللعبة داخل الغرفة');
+          return;
+        }
         if (room) { room.status = 'waiting'; persistCurrentRoom(); }
         showPickerUI();
       }
@@ -3956,6 +3968,10 @@
           createRoom(u, 'غرفة ' + u.name.split(' ')[0], gameId);
           BottomNavModule.switchTab('rooms');
           UtilsModule.showToast('تم إنشاء الغرفة — ادعُ صديقاً واحداً على الأقل ثم اضغط بدء اللعبة');
+          return;
+        }
+        if (!isRoomHost()) {
+          UtilsModule.showToast('فقط الهوست يقدر يغيّر اللعبة المختارة');
           return;
         }
         room.selectedGame = gameId;
@@ -3973,7 +3989,7 @@
       function enterGamePanel(gameId) {
         DrawGameModule.stop(); TriviaGameModule.stop(); WordsGameModule.stop(); MemoryGameModule.stop(); stopExtraGames();
         document.getElementById('roomGamePicker').classList.add('hidden-view');
-        document.getElementById('switchGameTopBtn').classList.remove('hidden-view');
+        document.getElementById('switchGameTopBtn').classList.toggle('hidden-view', !isRoomHost());
         ['drawGamePanel', 'triviaGamePanel', 'wordsGamePanel', 'memoryGamePanel', 'xoGamePanel', 'spyGamePanel', 'reactionGamePanel', 'mathGamePanel'].forEach(id => {
           const el = document.getElementById(id); if (el) el.classList.add('hidden-view');
         });
@@ -4233,7 +4249,7 @@
         persistCurrentRoom();
       }
       return {
-        init, launchGame: selectGame, selectGame, leave, addScore, updateRoomState,
+        init, launchGame: selectGame, selectGame, isHost: isRoomHost, leave, addScore, updateRoomState,
         renderIncomingInvites, renderLobbyFriendsRooms, getActiveRoomByHost,
         requestJoinRoom, getRoom: () => room, getSelf: () => selfPlayer
       };
@@ -5595,7 +5611,8 @@
           scrollTimer = setTimeout(() => {
             const best = updateFocusClasses();
             if (best && !suppressAutoSelect && best.dataset.gameKey) {
-              if (!best.classList.contains('selected')) {
+              const canPick = typeof RoomsModule === 'undefined' || !RoomsModule.getRoom() || (typeof RoomsModule.isHost === 'function' && RoomsModule.isHost());
+              if (canPick && !best.classList.contains('selected')) {
                 best.click();
               }
             }
