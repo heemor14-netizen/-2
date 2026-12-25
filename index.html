@@ -4261,7 +4261,7 @@
       const COLORS = ['#111827', '#3f63f6', '#ef4444', '#16a34a', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
       let canvas, ctx, drawing = false, color = COLORS[0], size = 6, eraser = false;
       let strokes = [], active = null, iv = null;
-      let currentState = null, lastRenderedPhaseKey = '', amDrawer = false;
+      let currentState = null, lastRenderedPhaseKey = '', lastCountdownKey = '', lastWinToastKey = '', amDrawer = false;
 
       function stop() { clearInterval(iv); iv = null; drawing = false; active = null; }
 
@@ -4316,27 +4316,50 @@
         return { x: Math.max(0, Math.min(1, (cx - r.left) / r.width)), y: Math.max(0, Math.min(1, (cy - r.top) / r.height)) };
       }
 
+      const CLOCK_SVG = '<span class="ui-ico" style="width:14px;height:14px;vertical-align:-2px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span> ';
       function updateTimerTick() {
         const pill = document.getElementById('drawTimerPill');
         if (!currentState || currentState.phase !== 'drawing' || !currentState.roundEndsAt) {
-          pill.innerHTML = '<span class="ui-ico" style="width:14px;height:14px;vertical-align:-2px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span> 60'; pill.classList.remove('urgent'); return;
+          pill.innerHTML = CLOCK_SVG + '60'; pill.classList.remove('urgent'); return;
         }
         const left = Math.max(0, Math.ceil((currentState.roundEndsAt - Date.now()) / 1000));
-        pill.textContent = ' ' + left;
+        pill.innerHTML = CLOCK_SVG + left;
         pill.classList.toggle('urgent', left <= 12);
         if (left <= 0 && amDrawer) {
-          finishRound('انتهى الوقت!', 'الكلمة كانت: ' + (currentState.word || '—'));
+          finishRound('انتهى الوقت!', 'الكلمة كانت: ' + (currentState.word || '—'), '');
         }
       }
 
-      function finishRound(title, sub) {
+      function finishRound(title, sub, winnerName) {
         clearInterval(iv);
+        drawing = false;
+        active = null;
+        const wordNow = (currentState && currentState.word) || '—';
+        const roundNow = (currentState && currentState.round) || 1;
+        const maxNow = (currentState && currentState.maxRounds) || 3;
         RoomsModule.updateRoomState(rm => {
           if (!rm.drawState) return;
+          if (rm.drawState.phase === 'result' && rm.drawState.round === roundNow) return;
           rm.drawState.phase = 'result';
           rm.drawState.resultTitle = title || 'انتهت الجولة!';
           rm.drawState.resultSub = sub || ('الكلمة كانت: ' + (rm.drawState.word || '—'));
+          rm.drawState.winnerName = winnerName || '';
+          rm.drawState.resultAt = Date.now();
         });
+        const room = RoomsModule.getRoom(), self = RoomsModule.getSelf();
+        if (room && self) {
+          RealtimeBus.emit({
+            type: 'DRAW_ROUND_WIN',
+            roomCode: room.code,
+            fromId: self.id,
+            title: title || 'انتهت الجولة!',
+            sub: sub || ('الكلمة كانت: ' + wordNow),
+            winnerName: winnerName || '',
+            word: wordNow,
+            round: roundNow,
+            maxRounds: maxNow
+          });
+        }
       }
 
       function syncFromRoom(room) {
@@ -4346,11 +4369,15 @@
         currentState = ds;
         amDrawer = !!(me && ds.drawerId === me.email);
 
-        // Sync strokes if provided on room state
-        if (Array.isArray(ds.strokes) && ds.strokes.length >= strokes.length) {
-          strokes = ds.strokes.slice();
-        } else if (Array.isArray(ds.strokes) && ds.strokes.length === 0 && ds.phase === 'picking') {
+        const remoteStrokes = Array.isArray(ds.strokes) ? ds.strokes : (ds.strokes && typeof ds.strokes === 'object' ? Object.values(ds.strokes).filter(Boolean) : []);
+        const phaseKeyCheck = (ds.round || 1) + '|' + ds.phase + '|' + (ds.drawerId || '') + '|' + (ds.word || '');
+        // Firebase strips empty arrays, so always clear canvas on picking or fresh drawing round with no strokes
+        if (ds.phase === 'picking') {
           strokes = [];
+        } else if (phaseKeyCheck !== lastRenderedPhaseKey && ds.phase === 'drawing' && remoteStrokes.length === 0) {
+          strokes = [];
+        } else if (remoteStrokes.length > 0 && (remoteStrokes.length >= strokes.length || phaseKeyCheck !== lastRenderedPhaseKey)) {
+          strokes = remoteStrokes.slice();
         }
 
         document.getElementById('drawRoundLabel').textContent = 'الجولة ' + (ds.round || 1) + '/' + (ds.maxRounds || 3);
@@ -4392,7 +4419,13 @@
                     rm.drawState.phase = 'drawing';
                     rm.drawState.roundEndsAt = Date.now() + 60000;
                     rm.drawState.strokes = [];
+                    rm.drawState.winnerName = '';
+                    rm.drawState.resultTitle = '';
+                    rm.drawState.resultSub = '';
                   });
+                  strokes = [];
+                  redraw();
+                  emitStroke('DRAW_CLEAR');
                 });
                 box.appendChild(b);
               });
@@ -4430,14 +4463,28 @@
           document.getElementById('drawResultTitle').textContent = ds.resultTitle || 'انتهت الجولة!';
           document.getElementById('drawResultSub').textContent = (ds.resultSub || ('الكلمة كانت: ' + (ds.word || '—'))) + (curR >= maxR ? ' • انتهت جميع الجولات!' : '');
           resultBanner.classList.remove('hidden-view');
-          if (curR < maxR && phaseKey !== lastRenderedPhaseKey) {
+          const cdKey = curR + '|' + (ds.word || '') + '|' + (ds.winnerName || '') + '|' + (ds.resultTitle || '');
+          if (ds.winnerName && lastWinToastKey !== cdKey) {
+            lastWinToastKey = cdKey;
+            if (amDrawer) {
+              UtilsModule.showToast('🎉 ' + ds.winnerName + ' خمّن رسمتك صح! (+40 نقطة لك)', 3600);
+              SoundFXModule.play('win');
+            }
+          }
+          if (curR < maxR && lastCountdownKey !== cdKey) {
+            lastCountdownKey = cdKey;
             RoundCountdown.play({
               title: ds.resultTitle || 'انتهت الجولة!',
               sub: 'الجولة ' + (curR + 1) + ' من ' + maxR + ' تبدأ بعد...',
               onDone: () => {
-                if (amDrawer) {
-                  strokes = [];
+                strokes = [];
+                redraw();
+                const rmNow = RoomsModule.getRoom(), uNow = AuthModule.getCurrentUser();
+                const isHostNow = !!(rmNow && uNow && rmNow.hostEmail === uNow.email);
+                if (amDrawer || isHostNow) {
+                  emitStroke('DRAW_CLEAR');
                   RoomsModule.updateRoomState(rm => {
+                    if (!rm.drawState || rm.drawState.phase !== 'result' || (rm.drawState.round || 1) !== curR) return;
                     rm.drawState = createRoundState(rm.players, curR + 1, ds.drawerId, maxR);
                   });
                 }
@@ -4457,7 +4504,9 @@
 
       function saveStrokesSnapshot() {
         RoomsModule.updateRoomState(rm => {
-          if (rm.drawState) rm.drawState.strokes = strokes.slice(-60);
+          if (!rm.drawState || rm.drawState.phase !== 'drawing') return;
+          if (currentState && rm.drawState.round !== currentState.round) return;
+          rm.drawState.strokes = strokes.slice(-60);
         });
       }
 
@@ -4477,11 +4526,14 @@
         document.getElementById('playNextDrawBtn').addEventListener('click', () => {
           const room = RoomsModule.getRoom(); if (!room) return;
           const prevRound = (currentState && currentState.round) || 1;
-          const nextRound = prevRound >= 3 ? 1 : prevRound + 1;
+          const maxR = (currentState && currentState.maxRounds) || Number(room.maxRounds) || 3;
+          const nextRound = prevRound >= maxR ? 1 : prevRound + 1;
           const prevDrawerId = currentState ? currentState.drawerId : null;
           strokes = [];
+          redraw();
+          emitStroke('DRAW_CLEAR');
           RoomsModule.updateRoomState(rm => {
-            rm.drawState = createRoundState(rm.players, nextRound, prevDrawerId);
+            rm.drawState = createRoundState(rm.players, nextRound, prevDrawerId, maxR);
           });
         });
 
@@ -4527,8 +4579,10 @@
             const self = RoomsModule.getSelf();
             if (self) RoomsModule.addScore(self.id, 80);
             if (currentState.drawerId) RoomsModule.addScore(currentState.drawerId, 40);
+            const wName = self ? self.name : 'لاعب';
             UtilsModule.showToast('🎉 إجابة صحيحة! +80 نقطة');
-            finishRound('🎉 ' + (self ? self.name : 'لاعب') + ' خمّن الكلمة!', 'الكلمة كانت: ' + currentState.word + ' (+80 للمخمّن • +40 للرسّام)');
+            SoundFXModule.play('win');
+            finishRound('🎉 ' + wName + ' خمّن الكلمة!', 'الكلمة كانت: ' + currentState.word + ' (+80 للمخمّن • +40 للرسّام)', wName);
           } else {
             UtilsModule.showToast('تخمين غير صحيح: ' + t);
           }
@@ -4548,6 +4602,50 @@
         }
         if (m.type === 'DRAW_CLEAR') { strokes = []; redraw(); }
         if (m.type === 'DRAW_UNDO') { strokes.pop(); redraw(); }
+        if (m.type === 'DRAW_ROUND_WIN') {
+          clearInterval(iv);
+          drawing = false;
+          active = null;
+          const cdKey = (m.round || 1) + '|' + (m.word || '') + '|' + (m.winnerName || '') + '|' + (m.title || '');
+          if (lastWinToastKey !== cdKey) {
+            lastWinToastKey = cdKey;
+            if (m.winnerName && amDrawer) {
+              UtilsModule.showToast('🎉 ' + m.winnerName + ' خمّن رسمتك صح! (+40 نقطة لك)', 3600);
+              SoundFXModule.play('win');
+            }
+          }
+          const rb = document.getElementById('drawResultBanner');
+          document.getElementById('drawResultTitle').textContent = m.title || 'انتهت الجولة!';
+          document.getElementById('drawResultSub').textContent = m.sub || ('الكلمة كانت: ' + (m.word || '—'));
+          document.getElementById('drawRoleBadge').textContent = 'انتهت الجولة';
+          document.getElementById('drawWordDisplay').textContent = m.word || '—';
+          document.getElementById('drawToolbar').classList.add('hidden-view');
+          document.getElementById('drawGuessForm').classList.add('hidden-view');
+          document.getElementById('drawSpectatorBanner').classList.add('hidden-view');
+          document.getElementById('drawCanvasStage').classList.add('readonly');
+          if (rb) rb.classList.remove('hidden-view');
+          const curR = m.round || 1, maxR = m.maxRounds || 3;
+          if (curR < maxR && lastCountdownKey !== cdKey) {
+            lastCountdownKey = cdKey;
+            RoundCountdown.play({
+              title: m.title || 'انتهت الجولة!',
+              sub: 'الجولة ' + (curR + 1) + ' من ' + maxR + ' تبدأ بعد...',
+              onDone: () => {
+                strokes = [];
+                redraw();
+                const rmNow = RoomsModule.getRoom(), uNow = AuthModule.getCurrentUser();
+                const isHostNow = !!(rmNow && uNow && rmNow.hostEmail === uNow.email);
+                if (amDrawer || isHostNow) {
+                  emitStroke('DRAW_CLEAR');
+                  RoomsModule.updateRoomState(rm => {
+                    if (!rm.drawState || rm.drawState.phase !== 'result' || (rm.drawState.round || 1) !== curR) return;
+                    rm.drawState = createRoundState(rm.players, curR + 1, rm.drawState.drawerId, maxR);
+                  });
+                }
+              }
+            });
+          }
+        }
       }
 
       return { init, createRoundState, syncFromRoom, stop, resizeCanvas, handleNet };
@@ -5754,10 +5852,12 @@
         const myMark = me && me.email === xs.xId ? 'X' : (me && me.email === xs.oId ? 'O' : '');
         const myTurn = !xs.finished && myMark === xs.turn;
         document.getElementById('xoTurnBadge').textContent = xs.finished ? 'انتهت' : (myTurn ? 'دورك (' + myMark + ')' : 'دور ' + (xs.turn === 'X' ? xs.xName : xs.oName));
+        const safeBoard = Array.from({ length: 9 }, (_, i) => (xs.board && xs.board[i]) ? xs.board[i] : '');
+        const safeWinLine = Array.isArray(xs.winLine) ? xs.winLine : (xs.winLine && typeof xs.winLine === 'object' ? Object.values(xs.winLine) : []);
         const board = document.getElementById('xoBoard'); board.innerHTML = '';
-        xs.board.forEach((v, idx) => {
+        safeBoard.forEach((v, idx) => {
           const btn = document.createElement('button'); btn.type = 'button';
-          btn.className = 'xo-cell' + (v === 'X' ? ' val-x' : v === 'O' ? ' val-o' : '') + ((xs.winLine || []).includes(idx) ? ' win-cell' : '');
+          btn.className = 'xo-cell' + (v === 'X' ? ' val-x' : v === 'O' ? ' val-o' : '') + (safeWinLine.includes(idx) ? ' win-cell' : '');
           btn.textContent = v; btn.disabled = !!v || !myTurn || xs.finished;
           btn.addEventListener('click', () => playMove(idx, myMark)); board.appendChild(btn);
         });
@@ -5843,7 +5943,8 @@
           document.getElementById('spyTimerPill').textContent = 'تصويت';
           document.getElementById('spyEndBanner').classList.add('hidden-view');
           const grid = document.getElementById('spyVoteGrid'); grid.innerHTML = '';
-          const myVote = me && ss.votes ? ss.votes[me.email] : '';
+          const safeVoteKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+          const myVote = me && ss.votes ? ss.votes[safeVoteKey(me.email)] : '';
           (room.players || []).forEach(p => {
             const b = document.createElement('button'); b.type = 'button';
             b.className = 'spy-vote-btn' + (myVote === p.id ? ' voted' : ''); b.textContent = p.name;
@@ -5864,7 +5965,8 @@
         const me = AuthModule.getCurrentUser(); if (!me) return;
         RoomsModule.updateRoomState(rm => {
           const ss = rm.spyState; if (!ss || ss.finished) return;
-          if (!ss.votes) ss.votes = {}; ss.votes[me.email] = targetId;
+          const safeVoteKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+          if (!ss.votes) ss.votes = {}; ss.votes[safeVoteKey(me.email)] = targetId;
           if (Object.keys(ss.votes).length >= (rm.players || []).length) {
             const counts = {}; Object.values(ss.votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
             const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
@@ -5873,7 +5975,7 @@
             ss.resultSub = 'كان برا السالفة: ' + ss.spyName + ' • الكلمة: ' + ss.word;
             const self = RoomsModule.getSelf();
             if (self) {
-              if (caught && ss.votes[self.id] === ss.spyId) { RoomsModule.addScore(self.id, 100); StatsProgressModule.recordMatch('برا السالفة', 'كشفت الجاسوس', 100); SoundFXModule.play('win'); }
+              if (caught && ss.votes[safeVoteKey(self.id)] === ss.spyId) { RoomsModule.addScore(self.id, 100); StatsProgressModule.recordMatch('برا السالفة', 'كشفت الجاسوس', 100); SoundFXModule.play('win'); }
               else if (!caught && self.id === ss.spyId) { RoomsModule.addScore(self.id, 120); StatsProgressModule.recordMatch('برا السالفة', 'فوز بالجاسوسية', 120); SoundFXModule.play('win'); }
             }
           }
@@ -5950,7 +6052,8 @@
         document.getElementById('mathRoundBadge').textContent = 'الجولة ' + (ms.round || 1) + '/' + (ms.maxRounds || 3);
         document.getElementById('mathEqBox').textContent = ms.eq;
         const grid = document.getElementById('mathOptsGrid'); grid.innerHTML = '';
-        ms.opts.forEach(o => {
+        const safeOpts = Array.isArray(ms.opts) ? ms.opts : (ms.opts && typeof ms.opts === 'object' ? Object.values(ms.opts) : []);
+        safeOpts.forEach(o => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'math-opt-btn'; b.textContent = String(o); b.disabled = !!ms.finished;
           b.addEventListener('click', () => answer(o, b, ms)); grid.appendChild(b);
         });
